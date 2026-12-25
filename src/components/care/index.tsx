@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useMemo } from "react";
 import {
-  Progress,
   Popup,
   Form,
   Field,
@@ -9,7 +8,7 @@ import {
   DatetimePicker,
 } from "react-vant";
 import {
-  Clock,
+  ClockO,
   Checked,
   Close,
   Edit,
@@ -17,11 +16,11 @@ import {
   CalendarO,
   Arrow,
 } from "@react-vant/icons";
-import { Button as CustomButton, Empty, Tag as CustomTag } from "../common";
+import { PlantGlyph } from "../common/PlantGlyph";
+import type { PlantGlyphName } from "../common/PlantGlyph";
 import { formatCareReminderTime } from "../../utils/date";
 import styles from "./care.module.css";
 
-// 养护类型定义
 interface CareTask {
   id: string;
   plantId: string;
@@ -58,7 +57,60 @@ interface CareRecord {
   images?: string[];
 }
 
-// CarePlan 组件
+const getTaskGlyph = (
+  type: CareTask["type"] | CareRecord["type"]
+): PlantGlyphName => {
+  switch (type) {
+    case "water":
+      return "water";
+    case "fertilize":
+      return "fertilize";
+    case "prune":
+      return "prune";
+    case "repot":
+      return "repot";
+    default:
+      return "other";
+  }
+};
+
+const getTypeText = (type: CareTask["type"] | CareRecord["type"]) => {
+  switch (type) {
+    case "water":
+      return "浇水";
+    case "fertilize":
+      return "施肥";
+    case "prune":
+      return "修剪";
+    case "repot":
+      return "换盆";
+    default:
+      return "其他";
+  }
+};
+
+const getPriorityText = (priority: CareTask["priority"]) => {
+  switch (priority) {
+    case "high":
+      return "高优先级";
+    case "low":
+      return "低优先级";
+    default:
+      return "中优先级";
+  }
+};
+
+const getPriorityClass = (priority: CareTask["priority"]) => {
+  switch (priority) {
+    case "high":
+      return styles.priorityHigh;
+    case "low":
+      return styles.priorityLow;
+    default:
+      return styles.priorityMedium;
+  }
+};
+
 interface CarePlanProps {
   plan: CarePlan;
   onTaskComplete?: (task: CareTask) => void;
@@ -84,193 +136,196 @@ export const CarePlanComponent: React.FC<CarePlanProps> = ({
     [plan.tasks]
   );
 
-  const priorityColor = useCallback((priority: string) => {
-    switch (priority) {
-      case "high":
-        return "danger";
-      case "medium":
-        return "warning";
-      case "low":
-        return "primary";
-      default:
-        return "primary";
-    }
-  }, []);
+  const renderTask = (task: CareTask, completed: boolean) => (
+    <li
+      key={task.id}
+      className={`${styles.taskItem} ${completed ? styles.taskCompleted : ""}`}
+    >
+      <span className={styles.taskIcon}>
+        <PlantGlyph name={getTaskGlyph(task.type)} size={18} />
+      </span>
 
-  const priorityText = useCallback((priority: string) => {
-    switch (priority) {
-      case "high":
-        return "高";
-      case "medium":
-        return "中";
-      case "low":
-        return "低";
-      default:
-        return "中";
-    }
-  }, []);
+      <div className={styles.taskContent}>
+        <div className={styles.taskTitleRow}>
+          <h6 className={styles.taskTitle}>{task.title}</h6>
+          {completed ? (
+            <span className={`${styles.metaPill} ${styles.metaPillDone}`}>
+              <Checked />
+              已完成
+            </span>
+          ) : (
+            <>
+              {new Date(task.dueDate).getTime() < Date.now() && (
+                <span className={`${styles.metaPill} ${styles.priorityHigh}`}>
+                  已逾期
+                </span>
+              )}
+              <span
+                className={`${styles.metaPill} ${getPriorityClass(
+                  task.priority
+                )}`}
+              >
+                {getPriorityText(task.priority)}
+              </span>
+            </>
+          )}
+        </div>
+        {task.description && (
+          <p className={styles.taskDescription}>{task.description}</p>
+        )}
+        <div className={styles.taskMeta}>
+          <span className={styles.taskDue}>
+            <ClockO />
+            {completed
+              ? `完成于 ${formatCareReminderTime(task.completedAt || "")}`
+              : `截止 ${formatCareReminderTime(task.dueDate)}`}
+          </span>
+          <span className={styles.taskType}>{getTypeText(task.type)}</span>
+        </div>
+      </div>
 
-  const taskTypeIcon = useCallback((type: string) => {
-    switch (type) {
-      case "water":
-        return "💧";
-      case "fertilize":
-        return "🌱";
-      case "prune":
-        return "✂️";
-      case "repot":
-        return "🪴";
-      default:
-        return "📝";
-    }
-  }, []);
+      <div className={styles.taskActions}>
+        {!completed && onTaskComplete && (
+          <button
+            type="button"
+            className={styles.actionButton}
+            onClick={() => onTaskComplete(task)}
+            aria-label={`完成${task.title}`}
+            title="完成任务"
+          >
+            <Checked />
+          </button>
+        )}
+        {!completed && onTaskEdit && (
+          <button
+            type="button"
+            className={styles.actionButton}
+            onClick={() => onTaskEdit(task)}
+            aria-label={`编辑${task.title}`}
+            title="编辑任务"
+          >
+            <Edit />
+          </button>
+        )}
+        {onTaskDelete && (
+          <button
+            type="button"
+            className={`${styles.actionButton} ${styles.actionDanger}`}
+            onClick={() => onTaskDelete(task)}
+            aria-label={`删除${task.title}`}
+            title="删除任务"
+          >
+            <Delete />
+          </button>
+        )}
+      </div>
+    </li>
+  );
 
   return (
-    <div className={`${styles.carePlan} ${className}`}>
+    <section className={`${styles.carePlan} ${className}`}>
       <div className={styles.planHeader}>
-        <div className={styles.planTitle}>
+        <div>
           <h3 className={styles.plantName}>{plan.plantName}</h3>
-          <p className={styles.planSubtitle}>养护计划</p>
+          <p className={styles.planSubtitle}>
+            养护计划 · {plan.tasks.length} 项任务
+          </p>
         </div>
         <div className={styles.planProgress}>
-          <Progress
-            percentage={plan.progress}
-            strokeWidth={8}
-            color="var(--primary-color)"
-            className={styles.progress}
-          />
-          <span className={styles.progressText}>{plan.progress}%</span>
+          <span className={styles.progressText}>
+            {Math.round(plan.progress)}%
+          </span>
+          <div
+            className={styles.progressTrack}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(plan.progress)}
+            aria-label={`${plan.plantName}养护计划进度`}
+          >
+            <span
+              className={styles.progressFill}
+              style={{ width: `${Math.min(100, Math.max(0, plan.progress))}%` }}
+            />
+          </div>
         </div>
       </div>
 
       {plan.nextTask && (
         <div className={styles.nextTask}>
-          <h4 className={styles.nextTaskTitle}>下一个任务</h4>
+          <div className={styles.nextTaskHead}>
+            <h4 className={styles.nextTaskTitle}>下一个任务</h4>
+            <span className={styles.nextTaskTime}>
+              <ClockO />
+              {formatCareReminderTime(plan.nextTask.dueDate)}
+            </span>
+          </div>
           <div className={styles.nextTaskCard}>
-            <div className={styles.taskIcon}>
-              {taskTypeIcon(plan.nextTask.type)}
-            </div>
+            <span className={`${styles.taskIcon} ${styles.nextTaskIcon}`}>
+              <PlantGlyph name={getTaskGlyph(plan.nextTask.type)} size={20} />
+            </span>
             <div className={styles.taskContent}>
-              <h5 className={styles.taskTitle}>{plan.nextTask.title}</h5>
-              <p className={styles.taskDescription}>
-                {plan.nextTask.description}
-              </p>
-              <div className={styles.taskMeta}>
-                <span className={styles.taskDue}>
-                  截止: {formatCareReminderTime(plan.nextTask.dueDate)}
-                </span>
-                <CustomTag
-                  type={priorityColor(plan.nextTask.priority)}
-                  size="small"
+              <div className={styles.taskTitleRow}>
+                <h5 className={styles.taskTitle}>{plan.nextTask.title}</h5>
+                <span
+                  className={`${styles.metaPill} ${getPriorityClass(
+                    plan.nextTask.priority
+                  )}`}
                 >
-                  {priorityText(plan.nextTask.priority)}优先级
-                </CustomTag>
+                  {getPriorityText(plan.nextTask.priority)}
+                </span>
               </div>
+              {plan.nextTask.description && (
+                <p className={styles.taskDescription}>
+                  {plan.nextTask.description}
+                </p>
+              )}
             </div>
-            <CustomButton
-              size="small"
-              type="primary"
-              onClick={() => onTaskComplete?.(plan.nextTask!)}
-              className={styles.completeButton}
-            >
-              完成
-            </CustomButton>
+            {onTaskComplete && (
+              <button
+                type="button"
+                className={styles.completeButton}
+                onClick={() => onTaskComplete(plan.nextTask!)}
+              >
+                <Checked />
+                完成
+              </button>
+            )}
           </div>
         </div>
       )}
 
       <div className={styles.taskList}>
-        <h4 className={styles.taskListTitle}>所有任务</h4>
-
         {pendingTasks.length > 0 && (
-          <div className={styles.taskSection}>
-            <h5 className={styles.sectionTitle}>
-              待完成 ({pendingTasks.length})
-            </h5>
-            {pendingTasks.map((task) => (
-              <div key={task.id} className={styles.taskItem}>
-                <div className={styles.taskIcon}>{taskTypeIcon(task.type)}</div>
-                <div className={styles.taskContent}>
-                  <h6 className={styles.taskTitle}>{task.title}</h6>
-                  <p className={styles.taskDescription}>{task.description}</p>
-                  <div className={styles.taskMeta}>
-                    <span className={styles.taskDue}>
-                      截止: {formatCareReminderTime(task.dueDate)}
-                    </span>
-                    <CustomTag type={priorityColor(task.priority)} size="small">
-                      {priorityText(task.priority)}优先级
-                    </CustomTag>
-                  </div>
-                </div>
-                <div className={styles.taskActions}>
-                  <CustomButton
-                    size="small"
-                    onClick={() => onTaskComplete?.(task)}
-                    className={styles.actionButton}
-                  >
-                    <Checked />
-                  </CustomButton>
-                  <CustomButton
-                    size="small"
-                    onClick={() => onTaskEdit?.(task)}
-                    className={styles.actionButton}
-                  >
-                    <Edit />
-                  </CustomButton>
-                  <CustomButton
-                    size="small"
-                    type="danger"
-                    onClick={() => onTaskDelete?.(task)}
-                    className={styles.actionButton}
-                  >
-                    <Delete />
-                  </CustomButton>
-                </div>
-              </div>
-            ))}
+          <div className={styles.taskGroup}>
+            <h4 className={styles.sectionTitle}>
+              待完成
+              <span className={styles.sectionCount}>{pendingTasks.length}</span>
+            </h4>
+            <ul className={styles.tasks}>
+              {pendingTasks.map((task) => renderTask(task, false))}
+            </ul>
           </div>
         )}
 
         {completedTasks.length > 0 && (
-          <div className={styles.taskSection}>
-            <h5 className={styles.sectionTitle}>
-              已完成 ({completedTasks.length})
-            </h5>
-            {completedTasks.map((task) => (
-              <div
-                key={task.id}
-                className={`${styles.taskItem} ${styles.completed}`}
-              >
-                <div className={styles.taskIcon}>{taskTypeIcon(task.type)}</div>
-                <div className={styles.taskContent}>
-                  <h6 className={styles.taskTitle}>{task.title}</h6>
-                  <p className={styles.taskDescription}>{task.description}</p>
-                  <div className={styles.taskMeta}>
-                    <span className={styles.taskCompleted}>
-                      完成于: {formatCareReminderTime(task.completedAt || "")}
-                    </span>
-                  </div>
-                </div>
-                <div className={styles.taskActions}>
-                  <CustomButton
-                    size="small"
-                    type="danger"
-                    onClick={() => onTaskDelete?.(task)}
-                    className={styles.actionButton}
-                  >
-                    <Delete />
-                  </CustomButton>
-                </div>
-              </div>
-            ))}
+          <div className={styles.taskGroup}>
+            <h4 className={styles.sectionTitle}>
+              已完成
+              <span className={styles.sectionCount}>
+                {completedTasks.length}
+              </span>
+            </h4>
+            <ul className={styles.tasks}>
+              {completedTasks.map((task) => renderTask(task, true))}
+            </ul>
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 
-// CareRecord 组件
 interface CareRecordProps {
   record: CareRecord;
   onEdit?: (record: CareRecord) => void;
@@ -284,69 +339,51 @@ export const CareRecordComponent: React.FC<CareRecordProps> = ({
   onDelete,
   className = "",
 }) => {
-  const typeIcon = useMemo(() => {
-    switch (record.type) {
-      case "water":
-        return "💧";
-      case "fertilize":
-        return "🌱";
-      case "prune":
-        return "✂️";
-      case "repot":
-        return "🪴";
-      default:
-        return "📝";
-    }
-  }, [record.type]);
-
-  const typeText = useMemo(() => {
-    switch (record.type) {
-      case "water":
-        return "浇水";
-      case "fertilize":
-        return "施肥";
-      case "prune":
-        return "修剪";
-      case "repot":
-        return "换盆";
-      default:
-        return "其他";
-    }
-  }, [record.type]);
-
   return (
-    <div className={`${styles.careRecord} ${className}`}>
+    <article className={`${styles.careRecord} ${className}`}>
       <div className={styles.recordHeader}>
-        <div className={styles.recordIcon}>{typeIcon}</div>
+        <span className={styles.recordIcon}>
+          <PlantGlyph name={getTaskGlyph(record.type)} size={20} />
+        </span>
         <div className={styles.recordInfo}>
           <h4 className={styles.recordTitle}>{record.title}</h4>
-          <p className={styles.recordPlant}>{record.plantName}</p>
-          <span className={styles.recordType}>{typeText}</span>
+          <p className={styles.recordPlant}>
+            {record.plantName} · {getTypeText(record.type)}
+          </p>
         </div>
         <div className={styles.recordActions}>
-          <CustomButton
-            size="small"
-            onClick={() => onEdit?.(record)}
-            className={styles.actionButton}
-          >
-            <Edit />
-          </CustomButton>
-          <CustomButton
-            size="small"
-            type="danger"
-            onClick={() => onDelete?.(record)}
-            className={styles.actionButton}
-          >
-            <Delete />
-          </CustomButton>
+          {onEdit && (
+            <button
+              type="button"
+              className={styles.actionButton}
+              onClick={() => onEdit(record)}
+              aria-label={`编辑${record.title}`}
+              title="编辑记录"
+            >
+              <Edit />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              className={`${styles.actionButton} ${styles.actionDanger}`}
+              onClick={() => onDelete(record)}
+              aria-label={`删除${record.title}`}
+              title="删除记录"
+            >
+              <Delete />
+            </button>
+          )}
         </div>
       </div>
 
       <div className={styles.recordContent}>
-        <p className={styles.recordDescription}>{record.description}</p>
+        {record.description && (
+          <p className={styles.recordDescription}>{record.description}</p>
+        )}
         {record.notes && (
           <div className={styles.recordNotes}>
-            <span className={styles.notesLabel}>备注:</span>
+            <span className={styles.notesLabel}>备注</span>
             <p className={styles.notesText}>{record.notes}</p>
           </div>
         )}
@@ -363,15 +400,14 @@ export const CareRecordComponent: React.FC<CareRecordProps> = ({
           </div>
         )}
         <div className={styles.recordTime}>
-          <Clock />
+          <ClockO />
           <span>{formatCareReminderTime(record.completedAt)}</span>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
-// CareReminder 组件
 interface CareReminderProps {
   reminders: CareTask[];
   onComplete?: (task: CareTask) => void;
@@ -389,65 +425,72 @@ export const CareReminder: React.FC<CareReminderProps> = ({
 }) => {
   if (reminders.length === 0) {
     return (
-      <Empty
-        text="暂无提醒"
-        image="/images/empty-reminders.png"
-        className={styles.emptyReminders}
-      />
+      <div className={`${styles.reminderEmpty} ${className}`}>
+        <PlantGlyph name="leaf" size={22} />
+        <p>今天没有需要提醒的任务。</p>
+      </div>
     );
   }
 
   return (
-    <div className={`${styles.careReminder} ${className}`}>
-      <h3 className={styles.reminderTitle}>今日提醒</h3>
-      <div className={styles.reminderList}>
+    <section className={`${styles.careReminder} ${className}`}>
+      <div className={styles.reminderHead}>
+        <h3 className={styles.reminderTitle}>今日提醒</h3>
+        <span className={styles.reminderCount}>{reminders.length} 项</span>
+      </div>
+      <ul className={styles.reminderList}>
         {reminders.map((reminder) => (
-          <div key={reminder.id} className={styles.reminderItem}>
-            <div className={styles.reminderContent}>
-              <div className={styles.reminderIcon}>
-                {reminder.type === "water" ? "💧" : "🌱"}
-              </div>
-              <div className={styles.reminderInfo}>
-                <h4 className={styles.reminderTask}>{reminder.title}</h4>
-                <p className={styles.reminderPlant}>{reminder.plantName}</p>
-                <span className={styles.reminderTime}>
-                  {formatCareReminderTime(reminder.dueDate)}
-                </span>
-              </div>
+          <li key={reminder.id} className={styles.reminderItem}>
+            <span className={styles.reminderIcon}>
+              <PlantGlyph name={getTaskGlyph(reminder.type)} size={18} />
+            </span>
+            <div className={styles.reminderInfo}>
+              <h4 className={styles.reminderTask}>{reminder.title}</h4>
+              <p className={styles.reminderPlant}>{reminder.plantName}</p>
+              <span className={styles.reminderTime}>
+                <ClockO />
+                {formatCareReminderTime(reminder.dueDate)}
+              </span>
             </div>
             <div className={styles.reminderActions}>
-              <CustomButton
-                size="small"
-                type="primary"
-                onClick={() => onComplete?.(reminder)}
-                className={styles.reminderAction}
-              >
-                完成
-              </CustomButton>
-              <CustomButton
-                size="small"
-                onClick={() => onSnooze?.(reminder)}
-                className={styles.reminderAction}
-              >
-                稍后
-              </CustomButton>
-              <CustomButton
-                size="small"
-                type="danger"
-                onClick={() => onDismiss?.(reminder)}
-                className={styles.reminderAction}
-              >
-                <Close />
-              </CustomButton>
+              {onComplete && (
+                <button
+                  type="button"
+                  className={styles.reminderComplete}
+                  onClick={() => onComplete(reminder)}
+                >
+                  <Checked />
+                  完成
+                </button>
+              )}
+              {onSnooze && (
+                <button
+                  type="button"
+                  className={styles.reminderSecondary}
+                  onClick={() => onSnooze(reminder)}
+                >
+                  稍后
+                </button>
+              )}
+              {onDismiss && (
+                <button
+                  type="button"
+                  className={styles.reminderClose}
+                  onClick={() => onDismiss(reminder)}
+                  aria-label={`忽略${reminder.title}`}
+                  title="忽略提醒"
+                >
+                  <Close />
+                </button>
+              )}
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 };
 
-// CareStats 组件
 interface CareStatsProps {
   stats: {
     totalPlants: number;
@@ -464,69 +507,78 @@ export const CareStats: React.FC<CareStatsProps> = ({
   stats,
   className = "",
 }) => {
+  const completionRate = Math.min(
+    100,
+    Math.max(0, Math.round(stats.completionRate))
+  );
+
   return (
-    <div className={`${styles.careStats} ${className}`}>
-      <h3 className={styles.statsTitle}>养护统计</h3>
+    <section className={`${styles.careStats} ${className}`}>
+      <div className={styles.statsHead}>
+        <div>
+          <h3 className={styles.statsTitle}>养护概览</h3>
+          <p className={styles.statsSub}>把注意力放在真正需要照顾的地方。</p>
+        </div>
+        <span className={styles.completionBadge}>
+          完成率 {completionRate}%
+        </span>
+      </div>
 
       <div className={styles.statsGrid}>
-        <div className={styles.statCard}>
-          <div className={styles.statIcon}>🪴</div>
-          <div className={styles.statContent}>
-            <span className={styles.statValue}>{stats.totalPlants}</span>
-            <span className={styles.statLabel}>植物总数</span>
-          </div>
+        <div className={styles.statItem}>
+          <span className={styles.statLabel}>植物总数</span>
+          <strong className={styles.statValue}>{stats.totalPlants}</strong>
         </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statIcon}>📋</div>
-          <div className={styles.statContent}>
-            <span className={styles.statValue}>{stats.totalTasks}</span>
-            <span className={styles.statLabel}>总任务数</span>
-          </div>
+        <div className={styles.statItem}>
+          <span className={styles.statLabel}>总任务数</span>
+          <strong className={styles.statValue}>{stats.totalTasks}</strong>
         </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statIcon}>✅</div>
-          <div className={styles.statContent}>
-            <span className={styles.statValue}>{stats.completedTasks}</span>
-            <span className={styles.statLabel}>已完成</span>
-          </div>
+        <div className={styles.statItem}>
+          <span className={styles.statLabel}>已完成</span>
+          <strong className={styles.statValue}>{stats.completedTasks}</strong>
         </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statIcon}>⏰</div>
-          <div className={styles.statContent}>
-            <span className={styles.statValue}>{stats.overdueTasks}</span>
-            <span className={styles.statLabel}>已逾期</span>
-          </div>
+        <div className={styles.statItem}>
+          <span className={styles.statLabel}>已逾期</span>
+          <strong
+            className={`${styles.statValue} ${
+              stats.overdueTasks > 0 ? styles.statValueAlert : ""
+            }`}
+          >
+            {stats.overdueTasks}
+          </strong>
         </div>
       </div>
 
-      <div className={styles.progressSection}>
-        <div className={styles.progressHeader}>
-          <span className={styles.progressLabel}>完成率</span>
-          <span className={styles.progressValue}>{stats.completionRate}%</span>
+      <div className={styles.statsFooter}>
+        <div className={styles.progressSection}>
+          <div className={styles.progressHeader}>
+            <span className={styles.progressLabel}>整体完成率</span>
+            <span className={styles.progressValue}>{completionRate}%</span>
+          </div>
+          <div
+            className={styles.progressTrack}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={completionRate}
+            aria-label="养护任务完成率"
+          >
+            <span
+              className={styles.progressFill}
+              style={{ width: `${completionRate}%` }}
+            />
+          </div>
         </div>
-        <Progress
-          percentage={stats.completionRate}
-          strokeWidth={6}
-          color="var(--primary-color)"
-          className={styles.progress}
-        />
-      </div>
 
-      <div className={styles.weeklySection}>
-        <h4 className={styles.weeklyTitle}>本周任务</h4>
-        <div className={styles.weeklyStats}>
-          <span className={styles.weeklyValue}>{stats.thisWeekTasks}</span>
-          <span className={styles.weeklyLabel}>个任务待完成</span>
+        <div className={styles.weeklyBlock}>
+          <span className={styles.weeklyLabel}>待完成</span>
+          <strong className={styles.weeklyValue}>{stats.thisWeekTasks}</strong>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
-// CareForm 组件
 interface CareFormProps {
   visible: boolean;
   onClose: () => void;
@@ -555,27 +607,31 @@ export const CareForm: React.FC<CareFormProps> = ({
     priority: task?.priority || "medium",
   });
 
-  // 弹窗状态
   const [showPlantPicker, setShowPlantPicker] = useState(false);
   const [showTypePicker, setShowTypePicker] = useState(false);
   const [showPriorityPicker, setShowPriorityPicker] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
-  const taskTypes = [
-    { value: "water", label: "浇水", icon: "💧" },
-    { value: "fertilize", label: "施肥", icon: "🌱" },
-    { value: "prune", label: "修剪", icon: "✂️" },
-    { value: "repot", label: "换盆", icon: "🪴" },
-    { value: "other", label: "其他", icon: "📝" },
-  ];
+  const taskTypes = useMemo(
+    () => [
+      { value: "water", label: "浇水" },
+      { value: "fertilize", label: "施肥" },
+      { value: "prune", label: "修剪" },
+      { value: "repot", label: "换盆" },
+      { value: "other", label: "其他" },
+    ],
+    []
+  );
 
-  const priorities = [
-    { value: "high", label: "高优先级", color: "danger" },
-    { value: "medium", label: "中优先级", color: "warning" },
-    { value: "low", label: "低优先级", color: "primary" },
-  ];
+  const priorities = useMemo(
+    () => [
+      { value: "high", label: "高优先级" },
+      { value: "medium", label: "中优先级" },
+      { value: "low", label: "低优先级" },
+    ],
+    []
+  );
 
-  // 准备选择器数据
   const plantPickerColumns = useMemo(() => {
     return [
       plants.map((plant) => ({
@@ -588,11 +644,11 @@ export const CareForm: React.FC<CareFormProps> = ({
   const typePickerColumns = useMemo(() => {
     return [
       taskTypes.map((type) => ({
-        text: `${type.icon} ${type.label}`,
+        text: type.label,
         value: type.value,
       })),
     ];
-  }, []);
+  }, [taskTypes]);
 
   const priorityPickerColumns = useMemo(() => {
     return [
@@ -601,9 +657,8 @@ export const CareForm: React.FC<CareFormProps> = ({
         value: priority.value,
       })),
     ];
-  }, []);
+  }, [priorities]);
 
-  // 处理选择器确认
   const handlePlantConfirm = useCallback(
     (values: string[]) => {
       const selectedPlant = plants.find((plant) => plant.id === values[0]);
@@ -618,21 +673,27 @@ export const CareForm: React.FC<CareFormProps> = ({
     [plants]
   );
 
-  const handleTypeConfirm = useCallback((values: string[]) => {
-    setFormData((prev) => ({
-      ...prev,
-      type: values[0] as any,
-    }));
-    setShowTypePicker(false);
-  }, []);
+  const handleTypeConfirm = useCallback(
+    (values: string[]) => {
+      setFormData((prev) => ({
+        ...prev,
+        type: values[0] as CareTask["type"],
+      }));
+      setShowTypePicker(false);
+    },
+    []
+  );
 
-  const handlePriorityConfirm = useCallback((values: string[]) => {
-    setFormData((prev) => ({
-      ...prev,
-      priority: values[0] as any,
-    }));
-    setShowPriorityPicker(false);
-  }, []);
+  const handlePriorityConfirm = useCallback(
+    (values: string[]) => {
+      setFormData((prev) => ({
+        ...prev,
+        priority: values[0] as CareTask["priority"],
+      }));
+      setShowPriorityPicker(false);
+    },
+    []
+  );
 
   const handleDateConfirm = useCallback((value: Date) => {
     setFormData((prev) => ({
@@ -662,9 +723,11 @@ export const CareForm: React.FC<CareFormProps> = ({
     onSubmit({
       ...formData,
       plantName: selectedPlant?.name || "",
-      title: formData.title || `给${selectedPlant?.name}${selectedType?.label}`,
+      title:
+        formData.title.trim() ||
+        `给${selectedPlant?.name || "植物"}${selectedType?.label || "养护"}`,
     });
-  }, [formData, onSubmit, plants]);
+  }, [formData, onSubmit, plants, taskTypes]);
 
   return (
     <>
@@ -677,109 +740,123 @@ export const CareForm: React.FC<CareFormProps> = ({
       >
         <div className={styles.formContent}>
           <div className={styles.formHeader}>
-            <h2 className={styles.formTitle}>
-              {task ? "编辑任务" : "添加养护任务"}
-            </h2>
+            <div>
+              <h2 className={styles.formTitle}>
+                {task ? "编辑任务" : "添加养护任务"}
+              </h2>
+              <p className={styles.formSubtitle}>
+                为植物安排下一次浇水、施肥或修剪。
+              </p>
+            </div>
+            <button
+              type="button"
+              className={styles.formClose}
+              onClick={onClose}
+              aria-label="关闭表单"
+            >
+              <Close />
+            </button>
           </div>
 
-          <Form className={styles.form}>
-            <Field
-              label="选择植物"
-              value={
-                plants.find((p) => p.id === formData.plantId)?.name ||
-                "请选择植物"
-              }
-              placeholder="请选择植物"
-              required
-              readOnly
-              rightIcon={<Arrow />}
-              onClick={() => setShowPlantPicker(true)}
-            />
+          <div className={styles.formCard}>
+            <Form>
+              <Field
+                label="选择植物"
+                value={
+                  plants.find((p) => p.id === formData.plantId)?.name ||
+                  "请选择植物"
+                }
+                placeholder="请选择植物"
+                required
+                readOnly
+                rightIcon={<Arrow />}
+                onClick={() => setShowPlantPicker(true)}
+              />
 
-            <Field
-              label="任务类型"
-              value={
-                taskTypes.find((t) => t.value === formData.type)?.label ||
-                "请选择任务类型"
-              }
-              placeholder="请选择任务类型"
-              required
-              readOnly
-              rightIcon={<Arrow />}
-              onClick={() => setShowTypePicker(true)}
-            />
+              <Field
+                label="任务类型"
+                value={
+                  taskTypes.find((t) => t.value === formData.type)?.label ||
+                  "请选择任务类型"
+                }
+                placeholder="请选择任务类型"
+                required
+                readOnly
+                rightIcon={<Arrow />}
+                onClick={() => setShowTypePicker(true)}
+              />
 
-            <Field
-              label="任务标题"
-              value={formData.title}
-              onChange={(value) =>
-                setFormData((prev) => ({ ...prev, title: value }))
-              }
-              placeholder="请输入任务标题"
-              required
-            />
+              <Field
+                label="任务标题"
+                value={formData.title}
+                onChange={(value) =>
+                  setFormData((prev) => ({ ...prev, title: value }))
+                }
+                placeholder="请输入任务标题"
+                required
+              />
 
-            <Field
-              label="任务描述"
-              value={formData.description}
-              onChange={(value) =>
-                setFormData((prev) => ({ ...prev, description: value }))
-              }
-              placeholder="请输入任务描述"
-              type="textarea"
-              rows={3}
-            />
+              <Field
+                label="任务描述"
+                value={formData.description}
+                onChange={(value) =>
+                  setFormData((prev) => ({ ...prev, description: value }))
+                }
+                placeholder="补充一些细节（可选）"
+                type="textarea"
+                rows={3}
+              />
 
-            <Field
-              label="截止日期"
-              value={
-                formData.dueDate
-                  ? formatCareReminderTime(formData.dueDate)
-                  : "请选择截止日期"
-              }
-              placeholder="请选择截止日期"
-              required
-              readOnly
-              rightIcon={<CalendarO />}
-              onClick={() => setShowDatePicker(true)}
-            />
+              <Field
+                label="截止日期"
+                value={
+                  formData.dueDate
+                    ? formatCareReminderTime(formData.dueDate)
+                    : "请选择截止日期"
+                }
+                placeholder="请选择截止日期"
+                required
+                readOnly
+                rightIcon={<CalendarO />}
+                onClick={() => setShowDatePicker(true)}
+              />
 
-            <Field
-              label="优先级"
-              value={
-                priorities.find((p) => p.value === formData.priority)?.label ||
-                "请选择优先级"
-              }
-              placeholder="请选择优先级"
-              required
-              readOnly
-              rightIcon={<Arrow />}
-              onClick={() => setShowPriorityPicker(true)}
-            />
-          </Form>
+              <Field
+                label="优先级"
+                value={
+                  priorities.find((p) => p.value === formData.priority)
+                    ?.label || "请选择优先级"
+                }
+                placeholder="请选择优先级"
+                required
+                readOnly
+                rightIcon={<Arrow />}
+                onClick={() => setShowPriorityPicker(true)}
+              />
+            </Form>
+          </div>
 
           <div className={styles.formActions}>
-            <CustomButton
-              type="default"
+            <button
+              type="button"
+              className={styles.cancelButton}
               onClick={onClose}
               disabled={loading}
-              className={styles.cancelButton}
             >
               取消
-            </CustomButton>
-            <CustomButton
-              type="primary"
-              onClick={handleSubmit}
-              loading={loading}
+            </button>
+            <button
+              type="button"
               className={styles.submitButton}
+              onClick={handleSubmit}
+              disabled={loading}
             >
-              {task ? "更新" : "添加"}
-            </CustomButton>
+              {loading ? "保存中..." : task ? "更新任务" : "添加任务"}
+            </button>
           </div>
         </div>
       </Popup>
 
-      {/* 植物选择器 */}
       <Popup
         visible={showPlantPicker}
         position="bottom"
@@ -788,12 +865,12 @@ export const CareForm: React.FC<CareFormProps> = ({
         <Picker
           title="选择植物"
           columns={plantPickerColumns}
+          value={[formData.plantId || plants[0]?.id || ""]}
           onConfirm={handlePlantConfirm}
           onCancel={() => setShowPlantPicker(false)}
         />
       </Popup>
 
-      {/* 任务类型选择器 */}
       <Popup
         visible={showTypePicker}
         position="bottom"
@@ -802,12 +879,12 @@ export const CareForm: React.FC<CareFormProps> = ({
         <Picker
           title="选择任务类型"
           columns={typePickerColumns}
+          value={[formData.type]}
           onConfirm={handleTypeConfirm}
           onCancel={() => setShowTypePicker(false)}
         />
       </Popup>
 
-      {/* 优先级选择器 */}
       <Popup
         visible={showPriorityPicker}
         position="bottom"
@@ -816,12 +893,12 @@ export const CareForm: React.FC<CareFormProps> = ({
         <Picker
           title="选择优先级"
           columns={priorityPickerColumns}
+          value={[formData.priority]}
           onConfirm={handlePriorityConfirm}
           onCancel={() => setShowPriorityPicker(false)}
         />
       </Popup>
 
-      {/* 日期选择器 */}
       <Popup
         visible={showDatePicker}
         position="bottom"

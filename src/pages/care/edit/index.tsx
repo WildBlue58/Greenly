@@ -1,31 +1,45 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  NavBar,
   Form,
   Field,
-  Button,
   Picker,
   Popup,
   DatetimePicker,
-  Loading,
 } from "react-vant";
-import { Arrow, CalendarO, Delete } from "@react-vant/icons";
+import {
+  Arrow,
+  ArrowLeft,
+  CalendarO,
+  Checked,
+  Delete,
+} from "@react-vant/icons";
 import { useCare, useTitle } from "../../../hooks";
 import { usePlant } from "../../../hooks/usePlant";
-import type { CareTask } from "../../../store/types";
+import type { CareTask, Plant } from "../../../store/types";
 import { formatCareReminderTime } from "../../../utils/date";
+import Loading from "../../../components/common/Loading";
+import ui from "../../../components/common/ui.module.css";
 import styles from "./edit.module.css";
 
-/**
- * 编辑养护任务页面
- * 提供完整的任务编辑功能
- */
+const TASK_TYPES = [
+  { value: "water", label: "浇水", description: "给植物浇水，保持适当湿度" },
+  { value: "fertilize", label: "施肥", description: "为植物提供营养" },
+  { value: "prune", label: "修剪", description: "修剪枝叶，保持植物形状" },
+  { value: "repot", label: "换盆", description: "更换更大的花盆" },
+  { value: "other", label: "其他", description: "其他养护活动" },
+];
+
+const PRIORITIES = [
+  { value: "high", label: "高优先级", color: "#a94a35" },
+  { value: "medium", label: "中优先级", color: "#c96e4b" },
+  { value: "low", label: "低优先级", color: "#3f7258" },
+];
+
 const EditCareTask: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
-  // 设置页面标题
   useTitle();
 
   const {
@@ -37,11 +51,9 @@ const EditCareTask: React.FC = () => {
   } = useCare();
   const { plants, fetchPlants } = usePlant();
 
-  // 当前编辑的任务
   const [currentTask, setCurrentTask] = useState<CareTask | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // 表单数据
   const [formData, setFormData] = useState({
     plantId: "",
     plantName: "",
@@ -52,64 +64,11 @@ const EditCareTask: React.FC = () => {
     priority: "medium" as CareTask["priority"],
   });
 
-  // 弹窗状态
   const [showPlantPicker, setShowPlantPicker] = useState(false);
   const [showTypePicker, setShowTypePicker] = useState(false);
   const [showPriorityPicker, setShowPriorityPicker] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
-  // 任务类型选项
-  const taskTypes = [
-    {
-      value: "water",
-      label: "浇水",
-      icon: "💧",
-      description: "给植物浇水，保持适当湿度",
-    },
-    {
-      value: "fertilize",
-      label: "施肥",
-      icon: "🌱",
-      description: "为植物提供营养",
-    },
-    {
-      value: "prune",
-      label: "修剪",
-      icon: "✂️",
-      description: "修剪枝叶，保持植物形状",
-    },
-    {
-      value: "repot",
-      label: "换盆",
-      icon: "🪴",
-      description: "更换更大的花盆",
-    },
-    { value: "other", label: "其他", icon: "📝", description: "其他养护活动" },
-  ];
-
-  // 优先级选项
-  const priorities = [
-    {
-      value: "high",
-      label: "高优先级",
-      color: "#F44336",
-      description: "紧急需要处理",
-    },
-    {
-      value: "medium",
-      label: "中优先级",
-      color: "#FF9800",
-      description: "正常优先级",
-    },
-    {
-      value: "low",
-      label: "低优先级",
-      color: "#4CAF50",
-      description: "不紧急，可延后",
-    },
-  ];
-
-  // 初始化数据
   useEffect(() => {
     const initData = async () => {
       try {
@@ -135,11 +94,10 @@ const EditCareTask: React.FC = () => {
     initData();
   }, [fetchCareTasks, fetchPlants]);
 
-  // 查找并设置当前任务
   useEffect(() => {
     if (id && careTasks.length > 0) {
       try {
-        const task = careTasks.find((t: any) => t.id === id);
+        const task = careTasks.find((item: CareTask) => item.id === id);
         if (task && task.id && task.createdAt) {
           setCurrentTask(task);
           setFormData({
@@ -152,78 +110,64 @@ const EditCareTask: React.FC = () => {
             priority: task.priority || "medium",
           });
         } else {
-          console.error("任务数据不完整:", task);
-          alert("任务数据不完整");
-          navigate("/care", { replace: true });
+          setCurrentTask(null);
         }
       } catch (error) {
         console.error("查找任务失败:", error);
-        alert("查找任务失败");
-        navigate("/care", { replace: true });
+        setCurrentTask(null);
       }
     }
-  }, [id, careTasks, navigate]);
+  }, [id, careTasks]);
 
-  // 准备植物选择器数据
   const plantPickerColumns = useMemo(() => {
     if (!plants || plants.length === 0) return [[]];
     return [
-      plants.map((plant: any) => ({
+      plants.map((plant: Plant) => ({
         text: plant.name || "未知植物",
         value: plant.id,
-        plantData: plant,
       })),
     ];
   }, [plants]);
 
-  // 准备任务类型选择器数据
   const typePickerColumns = useMemo(() => {
-    if (!taskTypes || taskTypes.length === 0) return [[]];
     return [
-      taskTypes.map((type) => ({
-        text: `${type.icon} ${type.label}`,
+      TASK_TYPES.map((type) => ({
+        text: type.label,
         value: type.value,
-        typeData: type,
       })),
     ];
-  }, [taskTypes]);
+  }, []);
 
-  // 准备优先级选择器数据
   const priorityPickerColumns = useMemo(() => {
-    if (!priorities || priorities.length === 0) return [[]];
     return [
-      priorities.map((priority) => ({
+      PRIORITIES.map((priority) => ({
         text: priority.label,
         value: priority.value,
-        priorityData: priority,
       })),
     ];
-  }, [priorities]);
+  }, []);
 
-  // 获取当前选中的任务类型信息
   const currentTaskType = useMemo(() => {
-    const found = taskTypes.find((type) => type.value === formData.type);
-    return found || taskTypes[0] || null;
-  }, [formData.type, taskTypes]);
-
-  // 获取当前选中的优先级信息
-  const currentPriority = useMemo(() => {
-    const found = priorities.find(
-      (priority) => priority.value === formData.priority
+    return (
+      TASK_TYPES.find((type) => type.value === formData.type) ||
+      TASK_TYPES[0]
     );
-    return found || priorities[1] || priorities[0] || null;
-  }, [formData.priority, priorities]);
+  }, [formData.type]);
 
-  // 获取当前选中的植物信息
+  const currentPriority = useMemo(() => {
+    return (
+      PRIORITIES.find((priority) => priority.value === formData.priority) ||
+      PRIORITIES[1]
+    );
+  }, [formData.priority]);
+
   const currentPlant = useMemo(() => {
     if (!formData.plantId || !plants || plants.length === 0) return null;
-    return plants.find((plant: any) => plant.id === formData.plantId) || null;
+    return plants.find((plant: Plant) => plant.id === formData.plantId) || null;
   }, [plants, formData.plantId]);
 
-  // 检查是否有变更
   const hasChanges = useMemo(() => {
     if (!currentTask) return false;
-
     return (
       formData.plantId !== currentTask.plantId ||
       formData.type !== currentTask.type ||
@@ -234,15 +178,15 @@ const EditCareTask: React.FC = () => {
     );
   }, [formData, currentTask]);
 
-  // 更新表单数据
   const updateFormData = useCallback((updates: Partial<typeof formData>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
   }, []);
 
-  // 处理植物选择
   const handlePlantSelect = useCallback(
     (values: string[]) => {
-      const selectedPlant = plants.find((plant: any) => plant.id === values[0]);
+      const selectedPlant = plants.find(
+        (plant: Plant) => plant.id === values[0]
+      );
       if (selectedPlant) {
         updateFormData({
           plantId: selectedPlant.id,
@@ -251,13 +195,12 @@ const EditCareTask: React.FC = () => {
       }
       setShowPlantPicker(false);
     },
-    [plants, updateFormData, setShowPlantPicker]
+    [plants, updateFormData]
   );
 
-  // 处理任务类型选择
   const handleTypeSelect = useCallback(
     (values: string[]) => {
-      const selectedType = taskTypes.find((type) => type.value === values[0]);
+      const selectedType = TASK_TYPES.find((type) => type.value === values[0]);
       if (selectedType) {
         updateFormData({
           type: selectedType.value as CareTask["type"],
@@ -265,10 +208,9 @@ const EditCareTask: React.FC = () => {
       }
       setShowTypePicker(false);
     },
-    [updateFormData, taskTypes, setShowTypePicker]
+    [updateFormData]
   );
 
-  // 处理优先级选择
   const handlePrioritySelect = useCallback(
     (values: string[]) => {
       updateFormData({
@@ -276,10 +218,9 @@ const EditCareTask: React.FC = () => {
       });
       setShowPriorityPicker(false);
     },
-    [updateFormData, setShowPriorityPicker]
+    [updateFormData]
   );
 
-  // 处理日期选择
   const handleDateSelect = useCallback(
     (value: Date) => {
       updateFormData({
@@ -287,10 +228,9 @@ const EditCareTask: React.FC = () => {
       });
       setShowDatePicker(false);
     },
-    [updateFormData, setShowDatePicker]
+    [updateFormData]
   );
 
-  // 格式化显示日期
   const formatDisplayDate = useCallback((dateString: string) => {
     if (!dateString || dateString.trim() === "") return "请选择截止日期";
     try {
@@ -301,7 +241,6 @@ const EditCareTask: React.FC = () => {
     }
   }, []);
 
-  // 验证表单
   const validateForm = useCallback(() => {
     if (!formData.plantId) {
       alert("请选择植物");
@@ -318,7 +257,6 @@ const EditCareTask: React.FC = () => {
     return true;
   }, [formData]);
 
-  // 保存更新
   const handleSave = useCallback(async () => {
     if (!currentTask || !validateForm()) return;
 
@@ -329,7 +267,6 @@ const EditCareTask: React.FC = () => {
       });
 
       if (result.success) {
-        // 使用原生 alert 避免 react-vant Toast 的问题
         alert("更新任务成功");
         navigate("/care", { replace: true });
       } else {
@@ -348,11 +285,9 @@ const EditCareTask: React.FC = () => {
     navigate,
   ]);
 
-  // 删除任务
   const handleDelete = useCallback(async () => {
     if (!currentTask) return;
 
-    // 使用原生确认对话框，避免react-vant Dialog的潜在问题
     const confirmed = window.confirm(
       "确定要删除这个养护任务吗？删除后无法恢复。"
     );
@@ -361,7 +296,6 @@ const EditCareTask: React.FC = () => {
     try {
       const result = await deleteCareTask(currentTask.id);
       if (result.success) {
-        // 使用原生 alert 避免 react-vant Toast 的问题
         alert("删除任务成功");
         navigate("/care", { replace: true });
       } else {
@@ -373,10 +307,8 @@ const EditCareTask: React.FC = () => {
     }
   }, [currentTask, deleteCareTask, navigate]);
 
-  // 取消编辑
   const handleCancel = useCallback(() => {
     if (hasChanges) {
-      // 使用原生确认对话框，避免react-vant Dialog的潜在问题
       const confirmed = window.confirm("当前有未保存的更改，确定要离开吗？");
       if (confirmed) {
         navigate(-1);
@@ -386,121 +318,86 @@ const EditCareTask: React.FC = () => {
     }
   }, [hasChanges, navigate]);
 
-  // ====== 调试日志和兜底渲染 ======
-  // console.log(
-  //   "【调试】currentTask:",
-  //   currentTask,
-  //   "\ncareTasks:",
-  //   careTasks,
-  //   "\nplants:",
-  //   plants,
-  //   "\nloading:",
-  //   loading,
-  //   "\nid:",
-  //   id
-  // );
+  const renderNotFound = () => (
+    <div className={ui.empty}>
+      <h3>任务不存在或数据未加载</h3>
+      <p>这项任务可能已经被删除，或者还没有完成初始化。</p>
+      <button
+        type="button"
+        className={ui.btnPrimary}
+        onClick={() => navigate("/care")}
+      >
+        返回养护计划
+      </button>
+    </div>
+  );
 
-  if (!loading && !currentTask) {
-    return (
-      <div className={styles.errorContainer}>
-        <div className={styles.errorText}>
-          任务不存在或数据未加载
-          <br />
-          当前id: {id}
-          <br />
-          careTasks: {JSON.stringify(careTasks)}
-        </div>
-        <Button type="primary" onClick={() => navigate("/care")}>
+  const renderPageHead = () => (
+    <div className={ui.pageHead}>
+      <div className={ui.pageHeadCopy}>
+        <button
+          type="button"
+          className={ui.backLink}
+          onClick={handleCancel}
+        >
+          <ArrowLeft />
           返回
-        </Button>
+        </button>
+        <h1 className={ui.title}>编辑养护任务</h1>
+        <p className={ui.subtitle}>
+          调整植物、任务类型、截止时间或优先级，让计划更贴合现在的节奏。
+        </p>
       </div>
-    );
-  }
+    </div>
+  );
 
   if (loading) {
     return (
-      <div className={styles.loadingContainer}>
-        <Loading size="24px" />
-        <div className={styles.loadingText}>加载中...</div>
+      <div className={ui.page}>
+        {renderPageHead()}
+        <Loading text="正在读取养护任务..." />
       </div>
     );
   }
 
-  if (!currentTask) {
+  if (!currentTask || !currentTask.id || !currentTask.createdAt) {
     return (
-      <div className={styles.errorContainer}>
-        <div className={styles.errorText}>任务不存在</div>
-        <Button type="primary" onClick={() => navigate("/care")}>
-          返回
-        </Button>
+      <div className={ui.page}>
+        {renderPageHead()}
+        {renderNotFound()}
       </div>
     );
   }
 
-  if (!currentTask.id || !currentTask.createdAt) {
-    return (
-      <div className={styles.errorContainer}>
-        <div className={styles.errorText}>任务数据不完整</div>
-        <Button type="primary" onClick={() => navigate("/care")}>
-          返回
-        </Button>
-      </div>
-    );
-  }
-
-  // 兜底 currentTaskType
-  const safeTaskType = currentTaskType || { icon: "", label: "未知类型" };
-  // 兜底 currentPriority
+  const safeTaskType = currentTaskType || { label: "未知类型" };
   const safePriority = currentPriority || {
     label: "未知优先级",
-    color: "#ccc",
+    color: "#6a7a70",
   };
-  // 兜底 currentPlant
-  const safePlant = currentPlant || { name: "未知植物" };
+  const safePlant = currentPlant || { name: formData.plantName || "未知植物" };
 
-  // 兜底选择器 columns
   const safePlantPickerColumns =
     plantPickerColumns &&
     plantPickerColumns[0] &&
     plantPickerColumns[0].length > 0
       ? plantPickerColumns
       : [[{ text: "无植物", value: "" }]];
-  const safeTypePickerColumns =
-    typePickerColumns && typePickerColumns[0] && typePickerColumns[0].length > 0
-      ? typePickerColumns
-      : [[{ text: "无类型", value: "" }]];
-  const safePriorityPickerColumns =
-    priorityPickerColumns &&
-    priorityPickerColumns[0] &&
-    priorityPickerColumns[0].length > 0
-      ? priorityPickerColumns
-      : [[{ text: "无优先级", value: "" }]];
 
   return (
-    <div className={styles.editTaskPage}>
-      {/* 导航栏 */}
-      <NavBar
-        title="编辑养护任务"
-        left-arrow
-        onClickLeft={handleCancel}
-        rightText={hasChanges ? "保存" : ""}
-        {...(hasChanges ? { onClickRight: handleSave } : {})}
-        className={styles.navbar}
-      />
+    <div className={`${ui.page} ${ui.pageNarrow}`}>
+      {renderPageHead()}
 
-      <div className={styles.content}>
-        {/* 任务状态横幅 */}
-        {currentTask.completed && currentTask.completedAt && (
-          <div className={styles.completedBanner}>
-            <div className={styles.bannerText}>
-              ✅ 此任务已完成于{" "}
-              {formatCareReminderTime(currentTask.completedAt)}
-            </div>
-          </div>
-        )}
+      {currentTask.completed && currentTask.completedAt && (
+        <div className={styles.completedBanner}>
+          <Checked />
+          <span>
+            此任务已完成于 {formatCareReminderTime(currentTask.completedAt)}
+          </span>
+        </div>
+      )}
 
-        <Form className={styles.form}>
-          {/* 选择植物 */}
+      <section className={`${ui.panel} ${styles.formCard}`}>
+        <Form>
           <Field
             label="选择植物"
             value={safePlant.name}
@@ -509,32 +406,26 @@ const EditCareTask: React.FC = () => {
             readOnly
             required
             onClick={() => setShowPlantPicker(true)}
-            className={styles.fieldItem}
           />
 
-          {/* 任务类型 */}
           <Field
             label="任务类型"
-            value={`${safeTaskType.icon} ${safeTaskType.label}`}
+            value={safeTaskType.label}
             placeholder="请选择任务类型"
             rightIcon={<Arrow />}
             readOnly
             required
             onClick={() => setShowTypePicker(true)}
-            className={styles.fieldItem}
           />
 
-          {/* 任务标题 */}
           <Field
             label="任务标题"
             value={formData.title || ""}
             placeholder="请输入任务标题"
             onChange={(value) => updateFormData({ title: value })}
             required
-            className={styles.fieldItem}
           />
 
-          {/* 任务描述 */}
           <Field
             label="任务描述"
             value={formData.description || ""}
@@ -542,10 +433,8 @@ const EditCareTask: React.FC = () => {
             type="textarea"
             rows={3}
             onChange={(value) => updateFormData({ description: value })}
-            className={styles.fieldItem}
           />
 
-          {/* 截止日期 */}
           <Field
             label="截止日期"
             value={formatDisplayDate(formData.dueDate)}
@@ -554,78 +443,75 @@ const EditCareTask: React.FC = () => {
             readOnly
             required
             onClick={() => setShowDatePicker(true)}
-            className={styles.fieldItem}
           />
 
-          {/* 优先级 */}
           <Field
             label="优先级"
             value={safePriority.label}
             placeholder="请选择优先级"
-            rightIcon={<Arrow />}
+            rightIcon={
+              <span className={styles.priorityRight}>
+                <span
+                  className={styles.priorityIndicator}
+                  style={{ backgroundColor: safePriority.color }}
+                />
+                <Arrow />
+              </span>
+            }
             readOnly
             onClick={() => setShowPriorityPicker(true)}
-            className={styles.fieldItem}
-          >
-            <div
-              className={styles.priorityIndicator}
-              style={{ backgroundColor: safePriority.color }}
-            />
-          </Field>
+          />
         </Form>
+      </section>
 
-        {/* 任务信息 */}
-        <div className={styles.taskInfo}>
-          <div className={styles.infoTitle}>任务信息</div>
-          <div className={styles.infoItem}>
-            <span className={styles.infoLabel}>创建时间：</span>
-            <span className={styles.infoValue}>
-              {formatDisplayDate(currentTask.createdAt)}
-            </span>
+      <section className={`${ui.panel} ${styles.taskInfo}`}>
+        <h2 className={ui.panelTitle}>任务信息</h2>
+        <dl className={styles.infoList}>
+          <div>
+            <dt>创建时间</dt>
+            <dd>{formatDisplayDate(currentTask.createdAt)}</dd>
           </div>
           {currentTask.completedAt && (
-            <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>完成时间：</span>
-              <span className={styles.infoValue}>
-                {formatCareReminderTime(currentTask.completedAt)}
-              </span>
+            <div>
+              <dt>完成时间</dt>
+              <dd>{formatCareReminderTime(currentTask.completedAt)}</dd>
             </div>
           )}
-        </div>
+          {currentTask.description && (
+            <div>
+              <dt>原始描述</dt>
+              <dd>{currentTask.description}</dd>
+            </div>
+          )}
+        </dl>
+      </section>
 
-        {/* 操作按钮 */}
-        <div className={styles.actions}>
-          <Button
-            type="danger"
-            size="large"
-            icon={<Delete />}
-            onClick={handleDelete}
-            className={styles.deleteButton}
-          >
-            删除任务
-          </Button>
-          <Button
-            type="default"
-            size="large"
-            onClick={handleCancel}
-            className={styles.cancelButton}
-          >
-            取消
-          </Button>
-          <Button
-            type="primary"
-            size="large"
-            loading={careLoading}
-            onClick={handleSave}
-            disabled={!hasChanges}
-            className={styles.saveButton}
-          >
-            保存更改
-          </Button>
-        </div>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${ui.btnDanger} ${styles.deleteButton}`}
+          onClick={handleDelete}
+        >
+          <Delete />
+          删除任务
+        </button>
+        <button
+          type="button"
+          className={ui.btnSecondary}
+          onClick={handleCancel}
+        >
+          取消
+        </button>
+        <button
+          type="button"
+          className={ui.btnPrimary}
+          onClick={handleSave}
+          disabled={careLoading || !hasChanges}
+        >
+          {careLoading ? "保存中..." : "保存更改"}
+        </button>
       </div>
 
-      {/* 植物选择器 */}
       <Popup
         visible={showPlantPicker}
         position="bottom"
@@ -640,7 +526,6 @@ const EditCareTask: React.FC = () => {
         />
       </Popup>
 
-      {/* 任务类型选择器 */}
       <Popup
         visible={showTypePicker}
         position="bottom"
@@ -648,14 +533,13 @@ const EditCareTask: React.FC = () => {
       >
         <Picker
           title="选择任务类型"
-          columns={safeTypePickerColumns}
+          columns={typePickerColumns}
           value={[formData.type]}
           onConfirm={handleTypeSelect}
           onCancel={() => setShowTypePicker(false)}
         />
       </Popup>
 
-      {/* 优先级选择器 */}
       <Popup
         visible={showPriorityPicker}
         position="bottom"
@@ -663,14 +547,13 @@ const EditCareTask: React.FC = () => {
       >
         <Picker
           title="选择优先级"
-          columns={safePriorityPickerColumns}
+          columns={priorityPickerColumns}
           value={[formData.priority]}
           onConfirm={handlePrioritySelect}
           onCancel={() => setShowPriorityPicker(false)}
         />
       </Popup>
 
-      {/* 日期时间选择器 */}
       <Popup
         visible={showDatePicker}
         position="bottom"

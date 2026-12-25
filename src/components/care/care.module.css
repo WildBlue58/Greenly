@@ -1,641 +1,943 @@
-/* 养护组件样式 */
-
-/* CarePlan 样式 */
 .carePlan {
-  background-color: var(--background-white);
-  border-radius: var(--border-radius);
-  padding: 20px;
-  box-shadow: var(--shadow-light);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
 }
 
 .planHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.planTitle {
-  flex: 1;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .plantName {
-  margin: 0 0 4px 0;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--text-primary);
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .planSubtitle {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-secondary);
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .planProgress {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.progress {
-  width: 80px;
+  align-items: flex-end;
+  gap: 7px;
+  min-width: 120px;
 }
 
 .progressText {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary-color);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-/* NextTask 样式 */
+.progressTrack {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(24, 57, 45, 0.12);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--moss), var(--lime));
+  transition: width 300ms ease;
+}
+
 .nextTask {
-  margin-bottom: 24px;
+  margin-top: 18px;
+}
+
+.nextTaskHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .nextTaskTitle {
-  margin: 0 0 16px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.nextTaskTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .nextTaskCard {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding: 16px;
-  background: linear-gradient(
-    135deg,
-    var(--primary-color) 0%,
-    var(--primary-light) 100%
-  );
-  border-radius: var(--border-radius);
-  color: white;
+  border-radius: 14px;
+  background: var(--paper-muted);
 }
 
-.taskIcon {
-  font-size: 32px;
-  flex-shrink: 0;
-}
-
-.taskContent {
-  flex: 1;
-}
-
-.taskTitle {
-  margin: 0 0 4px 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.taskDescription {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.taskMeta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-}
-
-.taskDue {
-  opacity: 0.8;
+.nextTaskIcon {
+  background: var(--lime);
+  color: var(--ink);
 }
 
 .completeButton {
-  background-color: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
-  flex-shrink: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .completeButton:hover {
-  background-color: rgba(255, 255, 255, 0.3);
+  background: #245644;
 }
 
-/* TaskList 样式 */
 .taskList {
-  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
 }
 
-/* 植物分组样式增强 */
-.carePlan {
-  margin-bottom: 16px;
-  border: 1px solid var(--border-color);
-  transition: var(--transition);
-}
-
-.carePlan:hover {
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.15);
-  transform: translateY(-2px);
-}
-
-.taskListTitle {
-  margin: 0 0 16px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.taskSection {
-  margin-bottom: 24px;
+.taskGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .sectionTitle {
-  margin: 0 0 12px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 0 0 2px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sectionCount {
+  min-width: 22px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--paper-strong);
+  color: var(--ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .taskItem {
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.taskItem:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.taskIcon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #e7ecdc;
+  color: var(--moss);
+}
+
+.taskContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.taskTitleRow {
+  display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px;
-  background-color: var(--background-light);
-  border-radius: var(--border-radius);
-  margin-bottom: 12px;
-  transition: var(--transition);
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
-.taskItem:hover {
-  background-color: rgba(76, 175, 80, 0.05);
-  transform: translateX(4px);
+.taskTitle {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
-.taskItem.completed {
-  opacity: 0.6;
-  background-color: rgba(76, 175, 80, 0.1);
+.taskDescription {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
 }
 
-.taskItem.completed .taskTitle {
+.taskMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 7px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.taskDue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.taskType {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.metaPill svg {
+  font-size: 11px;
+}
+
+.priorityHigh {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.priorityMedium {
+  background: #ffe2d4;
+  color: #7e351d;
+}
+
+.priorityLow {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.metaPillDone {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.taskCompleted {
+  opacity: 0.72;
+}
+
+.taskCompleted .taskTitle {
   text-decoration: line-through;
 }
 
 .taskActions {
   display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
 }
 
 .actionButton {
-  background-color: var(--background-white);
-  border: 1px solid var(--border-color);
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: var(--transition);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .actionButton:hover {
-  background-color: var(--primary-color);
-  color: white;
-  border-color: var(--primary-color);
+  border-color: var(--line-strong);
+  background: var(--paper-strong);
+  color: var(--ink);
 }
 
-.taskCompleted {
-  color: var(--success-color);
-  font-weight: 500;
+.actionDanger {
+  color: var(--danger);
 }
 
-/* CareRecord 样式 */
+.actionDanger:hover {
+  border-color: rgba(169, 74, 53, 0.35);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
 .careRecord {
-  background-color: var(--background-white);
-  border-radius: var(--border-radius);
   padding: 20px;
-  box-shadow: var(--shadow-light);
-  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
 }
 
 .recordHeader {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
 }
 
 .recordIcon {
-  font-size: 32px;
-  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #e7ecdc;
+  color: var(--moss);
 }
 
 .recordInfo {
   flex: 1;
+  min-width: 0;
 }
 
 .recordTitle {
-  margin: 0 0 4px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .recordPlant {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-
-.recordType {
-  display: inline-block;
-  padding: 4px 8px;
-  background-color: var(--primary-light);
-  color: white;
-  border-radius: var(--border-radius-small);
+  margin: 4px 0 0;
+  color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .recordActions {
   display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 6px;
+  flex: 0 0 auto;
 }
 
 .recordContent {
-  border-top: 1px solid var(--border-color);
-  padding-top: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 .recordDescription {
-  margin: 0 0 12px 0;
-  color: var(--text-primary);
-  line-height: 1.6;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .recordNotes {
-  margin-bottom: 12px;
+  margin-top: 12px;
 }
 
 .notesLabel {
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-right: 8px;
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .notesText {
-  margin: 8px 0 0 0;
-  padding: 12px;
-  background-color: var(--background-light);
-  border-radius: var(--border-radius);
-  color: var(--text-primary);
-  line-height: 1.6;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--paper-muted);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 .recordImages {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-top: 12px;
   overflow-x: auto;
 }
 
 .recordImage {
-  width: 80px;
-  height: 80px;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  border-radius: 12px;
   object-fit: cover;
-  border-radius: var(--border-radius-small);
-  flex-shrink: 0;
 }
 
 .recordTime {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--text-secondary);
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-/* CareReminder 样式 */
+.reminderEmpty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.reminderEmpty p {
+  margin: 0;
+}
+
 .careReminder {
-  background-color: var(--background-white);
-  border-radius: var(--border-radius);
   padding: 20px;
-  box-shadow: var(--shadow-light);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.reminderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .reminderTitle {
-  margin: 0 0 16px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.reminderCount {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--paper-strong);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .reminderList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .reminderItem {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px;
-  background-color: var(--background-light);
-  border-radius: var(--border-radius);
-  border-left: 4px solid var(--primary-color);
-}
-
-.reminderContent {
-  display: flex;
-  align-items: center;
   gap: 12px;
-  flex: 1;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
 }
 
 .reminderIcon {
-  font-size: 24px;
-  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #f5d7c9;
+  color: var(--clay-deep);
 }
 
 .reminderInfo {
   flex: 1;
+  min-width: 0;
 }
 
 .reminderTask {
-  margin: 0 0 4px 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .reminderPlant {
-  margin: 0 0 4px 0;
-  font-size: 14px;
-  color: var(--text-secondary);
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
 }
 
 .reminderTime {
-  font-size: 12px;
-  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .reminderActions {
   display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
 }
 
-.reminderAction {
-  padding: 8px 12px;
+.reminderComplete,
+.reminderSecondary {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 13px;
+  border-radius: 999px;
   font-size: 12px;
+  font-weight: 800;
 }
 
-.emptyReminders {
-  text-align: center;
-  padding: 40px 20px;
+.reminderComplete {
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
 }
 
-/* CareStats 样式 */
+.reminderComplete:hover {
+  background: #245644;
+}
+
+.reminderSecondary {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.reminderSecondary:hover {
+  background: var(--paper-strong);
+}
+
+.reminderClose {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.reminderClose:hover {
+  background: var(--paper-strong);
+  color: var(--ink);
+}
+
 .careStats {
-  background-color: var(--background-white);
-  border-radius: var(--border-radius);
-  padding: 20px;
-  box-shadow: var(--shadow-light);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.statsHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .statsTitle {
-  margin: 0 0 20px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.statsSub {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.completionBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-muted);
 }
 
-.statCard {
+.statItem {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background-color: var(--background-light);
-  border-radius: var(--border-radius);
-  transition: var(--transition);
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border-right: 1px solid var(--line);
 }
 
-.statCard:hover {
-  background-color: rgba(76, 175, 80, 0.1);
-  transform: translateY(-2px);
-}
-
-.statIcon {
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.statContent {
-  flex: 1;
-}
-
-.statValue {
-  display: block;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--primary-color);
-  line-height: 1;
+.statItem:last-child {
+  border-right: 0;
 }
 
 .statLabel {
-  display: block;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.statValue {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statValueAlert {
+  color: var(--danger);
+}
+
+.statsFooter {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .progressSection {
-  margin-bottom: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 2px;
 }
 
 .progressHeader {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+  gap: 12px;
 }
 
 .progressLabel {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .progressValue {
+  color: var(--ink);
+  font-family: var(--serif);
   font-size: 18px;
-  font-weight: 700;
-  color: var(--primary-color);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-.progress {
-  width: 100%;
-}
-
-.weeklySection {
-  text-align: center;
-  padding: 20px;
-  background: linear-gradient(
-    135deg,
-    var(--primary-color) 0%,
-    var(--primary-light) 100%
-  );
-  border-radius: var(--border-radius);
-  color: white;
-}
-
-.weeklyTitle {
-  margin: 0 0 12px 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.weeklyStats {
+.weeklyBlock {
+  min-width: 128px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.weeklyValue {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #eef4df;
 }
 
 .weeklyLabel {
-  font-size: 14px;
-  opacity: 0.9;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 800;
 }
 
-/* CareForm 样式 */
+.weeklyValue {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 .formPopup {
-  height: 80vh;
+  max-height: 88vh;
   overflow-y: auto;
+  border-radius: 22px 22px 0 0;
+  background: var(--paper);
 }
 
 .formContent {
-  padding: 20px;
+  padding: 22px 24px 26px;
 }
 
 .formHeader {
-  text-align: center;
-  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
 }
 
 .formTitle {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
-.form {
-  margin-bottom: 24px;
+.formSubtitle {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.formClose {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+}
+
+.formClose:hover {
+  background: var(--paper-strong);
+}
+
+.formCard {
+  padding: 4px 16px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-muted);
+}
+
+.formCard :global(.rv-field) {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+
+.formCard :global(.rv-field:last-child) {
+  border-bottom: 0;
+}
+
+.formCard :global(.rv-field__label) {
+  width: 84px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.formCard :global(.rv-field__control) {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.formCard :global(.rv-field__control input),
+.formCard :global(.rv-field__control textarea) {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.formCard :global(.rv-field__control textarea) {
+  line-height: 1.6;
+}
+
+.formCard :global(.rv-field__right-icon) {
+  color: var(--ink-soft);
 }
 
 .formActions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
 }
 
 .cancelButton,
 .submitButton {
+  min-height: 46px;
   flex: 1;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
+.cancelButton {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: var(--paper-strong);
+}
+
+.submitButton {
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #245644;
+}
+
+.cancelButton:disabled,
+.submitButton:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 720px) {
+  .carePlan,
+  .careStats,
+  .careReminder,
+  .careRecord {
+    padding: 16px;
+  }
+
   .statsGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .statItem:nth-child(2) {
+    border-right: 0;
+  }
+
+  .statItem:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .statsFooter {
+    flex-direction: column;
+  }
+
+  .weeklyBlock {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .nextTaskCard {
-    flex-direction: column;
-    text-align: center;
+    flex-wrap: wrap;
+  }
+
+  .nextTaskCard .completeButton {
+    width: 100%;
   }
 
   .taskItem {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    flex-wrap: wrap;
   }
 
   .taskActions {
-    align-self: flex-end;
+    margin-left: 50px;
   }
 
   .reminderItem {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    flex-wrap: wrap;
   }
 
   .reminderActions {
-    align-self: flex-end;
+    margin-left: 50px;
   }
 
-  .formActions {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 480px) {
-  .planHeader {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .planProgress {
-    align-self: flex-end;
-  }
-
-  .recordHeader {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .recordActions {
-    align-self: flex-end;
+  .formContent {
+    padding: 18px 16px 22px;
   }
 }
 
-/* 深色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .carePlan,
-  .careRecord,
-  .careReminder,
-  .careStats {
-    background-color: var(--background-white);
-  }
-
-  .taskItem {
-    background-color: var(--background-light);
-  }
-
-  .statCard {
-    background-color: var(--background-light);
-  }
-
-  .notesText {
-    background-color: var(--background-light);
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
   }
 }
