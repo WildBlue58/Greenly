@@ -1,984 +1,437 @@
-/* 👤 用户个人资料页面 - 现代个人中心体验 */
-@import "../../shared/variables.css";
-
-.userProfile {
-  padding: var(--space-lg);
-  background: var(--bg-gradient-primary);
-  min-height: 100vh;
-  padding-bottom: 100px; /* 为底部导航留出空间 */
-  position: relative;
-  overflow-x: hidden;
-}
-
-/* 个人中心背景装饰 */
-.userProfile::before {
-  content: "";
-  position: absolute;
-  top: -30%;
-  right: -30%;
-  width: 60%;
-  height: 60%;
-  background: radial-gradient(
-    circle,
-    rgba(76, 175, 80, 0.04) 0%,
-    transparent 70%
-  );
-  animation: floating 10s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.userProfile::after {
-  content: "";
-  position: absolute;
-  bottom: -20%;
-  left: -20%;
-  width: 40%;
-  height: 40%;
-  background: radial-gradient(
-    circle,
-    rgba(139, 195, 74, 0.03) 0%,
-    transparent 70%
-  );
-  animation: floating 8s ease-in-out infinite reverse;
-  pointer-events: none;
-}
-
-/* 💫 用户信息卡片 - 精美展示 */
-.userCard {
-  background: var(--card-bg);
-  border-radius: var(--card-radius-large);
-  padding: var(--space-2xl);
-  margin-bottom: var(--space-lg);
-  box-shadow: var(--card-shadow-hover);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  position: relative;
-  overflow: hidden;
-  transition: all var(--transition-normal);
-  animation: fadeInUp 0.8s var(--ease-out-cubic);
-}
-
-.userCard::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--primary-500) 0%,
-    var(--green-light) 50%,
-    var(--primary-600) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 3s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  0%,
-  100% {
-    background-position: 200% 0;
-  }
-  50% {
-    background-position: -200% 0;
-  }
-}
-
-.userCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 64px rgba(76, 175, 80, 0.15);
-}
-
-.userHeader {
+.profileHero {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
-  position: relative;
-  z-index: 1;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 28px 28px 56px 28px;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(200, 224, 106, 0.28), transparent 34%),
+    var(--paper);
+  box-shadow: var(--shadow-soft);
 }
 
-.userAvatar {
-  flex-shrink: 0;
-  position: relative;
-}
-
-.userAvatar img {
-  border-radius: 50%;
-  border: 3px solid var(--primary-100);
-  transition: all var(--transition-normal);
-  box-shadow: 0 8px 24px rgba(76, 175, 80, 0.2);
-}
-
-.userCard:hover .userAvatar img {
-  transform: scale(1.05);
-  border-color: var(--primary-300);
-  box-shadow: 0 12px 32px rgba(76, 175, 80, 0.3);
-}
-
-.userInfo {
-  flex: 1;
+.profileInfo {
   min-width: 0;
 }
 
-.userNameSection {
+.nameRow {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-sm);
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .userName {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--gray-800);
   margin: 0;
-  flex: 1;
-  background: linear-gradient(
-    135deg,
-    var(--gray-800) 0%,
-    var(--primary-600) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  transition: all var(--transition-normal);
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
-.editNameBtn {
-  flex-shrink: 0;
-  height: 32px;
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--font-size-xs);
-  border-radius: var(--card-radius-small);
-  background: var(--primary-50);
-  color: var(--primary-600);
-  border: 1px solid var(--primary-200);
-  transition: all var(--transition-normal);
-  font-weight: var(--font-weight-medium);
+.editNameButton {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 800;
 }
 
-.editNameBtn:hover {
-  background: var(--primary-100);
-  border-color: var(--primary-400);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+.editNameButton:hover {
+  border-color: var(--line-strong);
+  background: var(--paper-strong);
+  color: var(--ink);
 }
 
 .userBio {
-  font-size: var(--font-size-sm);
-  color: var(--gray-600);
-  margin: 0 0 var(--space-md) 0;
-  line-height: var(--line-height-relaxed);
-  font-style: italic;
-  opacity: 0.9;
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .userTags {
   display: flex;
-  gap: var(--space-sm);
   flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
 }
 
-.userTag {
-  font-size: var(--font-size-xs);
-  padding: var(--space-xs) var(--space-sm);
-  background: var(--primary-50);
-  color: var(--primary-600);
-  border-radius: var(--card-radius-small);
-  border: 1px solid var(--primary-200);
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-normal);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.userTag:hover {
-  background: var(--primary-100);
-  border-color: var(--primary-400);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.15);
-}
-
-/* 📊 统计卡片 - 数据可视化 */
-.statsCard {
-  background: var(--card-bg);
-  border-radius: var(--card-radius-large);
-  padding: var(--space-2xl);
-  margin-bottom: var(--space-lg);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  transition: all var(--transition-normal);
-  position: relative;
-  overflow: hidden;
-  animation: fadeInUp 1s var(--ease-out-cubic) 0.2s both;
-}
-
-.statsCard::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(76, 175, 80, 0.02) 0%,
-    rgba(139, 195, 74, 0.02) 100%
-  );
-  opacity: 0;
-  transition: opacity var(--transition-normal);
-  pointer-events: none;
-}
-
-.statsCard:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
-}
-
-.statsCard:hover::before {
-  opacity: 1;
-}
-
-.statsGrid {
+.statsStrip {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-lg);
-  position: relative;
-  z-index: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+  margin-bottom: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
 }
 
 .statItem {
   display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  background: var(--primary-50);
-  border-radius: var(--card-radius);
-  transition: all var(--transition-normal);
-  border: 1px solid var(--primary-100);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-right: 1px solid var(--line);
 }
 
-.statItem::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(76, 175, 80, 0.1),
-    transparent
-  );
-  transition: left var(--transition-slow);
+.statItem:last-child {
+  border-right: 0;
 }
 
-.statItem:hover {
-  background: var(--primary-100);
-  border-color: var(--primary-300);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(76, 175, 80, 0.15);
+.statItem span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.statItem:hover::before {
-  left: 100%;
+.statItem strong {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.statIcon {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(
-    135deg,
-    var(--primary-500) 0%,
-    var(--green-light) 100%
-  );
-  border-radius: 50%;
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.75fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.mainColumn,
+.sideColumn {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: white;
-  font-size: var(--font-size-lg);
-  transition: all var(--transition-normal);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
-.statItem:hover .statIcon {
-  transform: scale(1.1) rotate(5deg);
-  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
-}
-
-.statInfo {
-  flex: 1;
-}
-
-.statNumber {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: #000000;
-  margin-bottom: var(--space-sm);
-  transition: all var(--transition-normal);
-  line-height: var(--line-height-tight);
-  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8);
-}
-
-.statItem:hover .statNumber {
-  transform: scale(1.05);
-}
-
-.statLabel {
-  font-size: var(--font-size-base);
-  color: #000000;
-  font-weight: var(--font-weight-bold);
-  text-transform: none;
-  letter-spacing: 0.3px;
-  opacity: 1;
-  line-height: var(--line-height-normal);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
-}
-
-/* 📝 菜单卡片 - 交互式导航 */
-.menuCard {
-  background: var(--card-bg);
-  border-radius: var(--card-radius-large);
-  margin-bottom: var(--space-lg);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  overflow: hidden;
-  transition: all var(--transition-normal);
-  animation: fadeInUp 1.2s var(--ease-out-cubic) 0.4s both;
-}
-
-.menuCard:hover {
-  box-shadow: var(--card-shadow-hover);
-  transform: translateY(-2px);
+.menuPanel,
+.achievementsPanel,
+.activityPanel {
+  padding: 22px;
 }
 
 .menuList {
-  padding: 0;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.menuItem {
-  padding: var(--space-lg) var(--space-xl);
-  border-bottom: 1px solid var(--card-border);
-  transition: all var(--transition-normal);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-
-.menuItem::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
+.menuRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(76, 175, 80, 0.05),
-    transparent
-  );
-  transition: left var(--transition-slow);
+  padding: 11px 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
-.menuItem:last-child {
-  border-bottom: none;
-}
-
-.menuItem:hover {
-  background: var(--primary-50);
-  transform: translateX(4px);
-}
-
-.menuItem:hover::before {
-  left: 100%;
+.menuRow:hover {
+  border-color: var(--line);
+  background: var(--paper-muted);
 }
 
 .menuIcon {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--primary-100);
-  color: var(--primary-600);
-  transition: all var(--transition-normal);
-  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.15);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 18px;
 }
 
-.menuItem:hover .menuIcon {
-  background: var(--primary-200);
-  transform: scale(1.1) rotate(-5deg);
-  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.25);
+.lime {
+  background: var(--lime);
+  color: var(--ink);
 }
 
-/* 🏆 成就卡片 - 成就系统 */
-.achievementsCard {
-  background: var(--card-bg);
-  border-radius: var(--card-radius-large);
-  padding: var(--space-2xl);
-  margin-bottom: var(--space-lg);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  transition: all var(--transition-normal);
-  position: relative;
-  overflow: hidden;
-  animation: fadeInUp 1.4s var(--ease-out-cubic) 0.6s both;
+.moss {
+  background: #d9e7de;
+  color: var(--moss);
 }
 
-.achievementsCard::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #ffb300 0%, #ffc107 50%, #ffd54f 100%);
-  opacity: 0.8;
+.clay {
+  background: #f5d7c9;
+  color: var(--clay-deep);
 }
 
-.achievementsCard:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
+.muted {
+  background: var(--paper-strong);
+  color: var(--ink-soft);
 }
 
-.cardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-lg);
-  position: relative;
-  z-index: 1;
-}
-
-.cardTitle {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--gray-800);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.cardTitle::before {
-  content: "🏆";
-  font-size: var(--font-size-xl);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-.achievementCount {
-  font-size: var(--font-size-xs);
-  color: var(--warning);
-  background: #fff3e0;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--card-radius-large);
-  border: 1px solid #ffcc80;
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.achievementsList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  position: relative;
-  z-index: 1;
-}
-
-.achievementItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border-radius: var(--card-radius);
-  transition: all var(--transition-normal);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-
-.achievementItem::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 193, 7, 0.1),
-    transparent
-  );
-  transition: left var(--transition-slow);
-}
-
-.achievementItem.earned {
-  background: #f8fff8;
-  border: 2px solid var(--primary-200);
-}
-
-.achievementItem.earned:hover {
-  background: var(--primary-50);
-  border-color: var(--primary-400);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(76, 175, 80, 0.15);
-}
-
-.achievementItem.earned:hover::before {
-  left: 100%;
-}
-
-.achievementItem.locked {
-  background: var(--gray-100);
-  border: 2px solid var(--gray-200);
-  opacity: 0.6;
-}
-
-.achievementItem.locked:hover {
-  opacity: 0.8;
-  transform: translateY(-1px);
-}
-
-.achievementIcon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-xl);
-  flex-shrink: 0;
-  border-radius: 50%;
-  transition: all var(--transition-normal);
-}
-
-.achievementItem.earned .achievementIcon {
-  background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
-}
-
-.achievementItem.locked .achievementIcon {
-  background: var(--gray-300);
-  color: var(--gray-500);
-}
-
-.achievementItem:hover .achievementIcon {
-  transform: scale(1.1) rotate(5deg);
-}
-
-.achievementInfo {
+.menuCopy {
   flex: 1;
   min-width: 0;
 }
 
-.achievementName {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  color: #1a1a1a;
-  margin-bottom: var(--space-xs);
-  transition: color var(--transition-normal);
+.menuCopy strong {
+  display: block;
+  font-size: 14px;
 }
 
-.achievementItem.earned:hover .achievementName {
-  color: var(--primary-600);
+.menuCopy small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-.achievementDesc {
-  font-size: var(--font-size-base);
-  color: #000000;
-  opacity: 1;
-  line-height: var(--line-height-normal);
-  font-weight: var(--font-weight-bold);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+.menuArrow {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-size: 12px;
 }
 
-.achievementStatus {
-  flex-shrink: 0;
-  transition: all var(--transition-normal);
+.achievementList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* 📊 活动卡片 - 动态展示 */
-.activityCard {
-  background: var(--card-bg);
-  border-radius: var(--card-radius-large);
-  padding: var(--space-2xl);
-  margin-bottom: var(--space-lg);
-  box-shadow: var(--card-shadow);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--card-border);
-  transition: all var(--transition-normal);
-  position: relative;
-  overflow: hidden;
-  animation: fadeInUp 1.6s var(--ease-out-cubic) 0.8s both;
+.achievementRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.activityCard::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--info) 0%, #64b5f6 50%, #90caf9 100%);
-  opacity: 0.8;
+.achievementRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
-.activityCard:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
+.achievementLocked {
+  opacity: 0.72;
+}
+
+.achievementIcon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--paper-strong);
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.achievementIconEarned {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.achievementCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievementCopy strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.achievementCopy small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .activityList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  position: relative;
-  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.activityItem {
+.activityRow {
   display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border-radius: var(--card-radius);
-  background: var(--primary-50);
-  border: 1px solid var(--primary-100);
-  transition: all var(--transition-normal);
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.activityItem::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(33, 150, 243, 0.1),
-    transparent
-  );
-  transition: left var(--transition-slow);
-}
-
-.activityItem:hover {
-  background: var(--primary-100);
-  border-color: var(--primary-300);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(76, 175, 80, 0.15);
-}
-
-.activityItem:hover::before {
-  left: 100%;
+.activityRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .activityIcon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-lg);
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--info) 0%, #64b5f6 100%);
-  color: white;
-  transition: all var(--transition-normal);
-  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #e7ecdc;
+  color: var(--moss);
 }
 
-.activityItem:hover .activityIcon {
-  transform: scale(1.1) rotate(-5deg);
-  box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
-}
-
-.activityContent {
-  flex: 1;
+.activityCopy {
   min-width: 0;
 }
 
-.activityTitle {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  color: #1a1a1a;
-  margin-bottom: var(--space-sm);
-  transition: color var(--transition-normal);
-  line-height: var(--line-height-normal);
+.activityCopy strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.activityItem:hover .activityTitle {
-  color: var(--info);
+.activityCopy small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-.activityDesc {
-  font-size: var(--font-size-base);
-  color: #000000;
-  opacity: 1;
-  line-height: var(--line-height-relaxed);
-  font-weight: var(--font-weight-bold);
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+.emptyActivity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 10px 12px;
+  text-align: center;
 }
 
-/* 🚞 退出登录 - 安全操作 */
+.emptyActivityIcon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 14px;
+  background: #e7ecdc;
+  color: var(--moss);
+  font-size: 20px;
+}
+
+.emptyActivity strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.emptyActivity p {
+  max-width: 240px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 .logoutSection {
-  margin-top: var(--space-2xl);
-  margin-bottom: 100px;
-  animation: fadeInUp 1.8s var(--ease-out-cubic) 1s both;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 2px;
 }
 
 .logoutButton {
-  border-radius: var(--card-radius);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  background: linear-gradient(135deg, var(--error) 0%, #e53935 100%);
-  border: none;
-  color: white;
-  transition: all var(--transition-normal);
-  padding: var(--space-lg) var(--space-2xl);
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(244, 67, 54, 0.3);
+  min-width: 132px;
 }
 
-.logoutButton::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity var(--transition-normal);
+.logoutHint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
-.logoutButton:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 32px rgba(244, 67, 54, 0.4);
+.editNameDialog {
+  border-radius: 20px;
 }
 
-.logoutButton:hover::before {
-  opacity: 1;
+.editNameContent {
+  padding: 12px 0 4px;
 }
 
-.logoutButton:active {
-  transform: translateY(-2px);
+.editNameContent :global(.rv-cell) {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-muted);
 }
 
-/* 📱 响应式设计 - 移动优先 */
-@media (max-width: 768px) {
-  .userProfile {
-    padding: var(--space-md);
+.editNameContent :global(.rv-field__label) {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.editNameContent :global(.rv-field__control input) {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+@media (max-width: 960px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .profileHero {
+    padding: 18px;
+    border-radius: 22px 22px 40px 22px;
   }
 
-  .userCard {
-    padding: var(--space-xl);
+  .statsStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .userName {
-    font-size: var(--font-size-xl);
+  .statItem:nth-child(2) {
+    border-right: 0;
   }
 
-  .userBio {
-    font-size: var(--font-size-xs);
+  .statItem:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
   }
 
-  .userAvatar img {
-    width: 80px;
-    height: 80px;
-  }
-
-  .statsGrid {
-    gap: var(--space-md);
-  }
-
-  .statItem {
-    padding: var(--space-md);
-  }
-
-  .statIcon {
-    width: 40px;
-    height: 40px;
-    font-size: var(--font-size-base);
-  }
-
-  .statNumber {
-    font-size: var(--font-size-xl);
-  }
-
-  .menuItem {
-    padding: var(--space-md) var(--space-lg);
-  }
-
-  .menuIcon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .achievementsCard,
-  .activityCard {
-    padding: var(--space-xl);
-  }
-
-  .achievementItem,
-  .activityItem {
-    padding: var(--space-md);
-  }
-
-  .achievementIcon,
-  .activityIcon {
-    width: 36px;
-    height: 36px;
-    font-size: var(--font-size-base);
-  }
-
-  .logoutButton {
-    font-size: var(--font-size-sm);
-    padding: var(--space-md) var(--space-xl);
+  .menuPanel,
+  .achievementsPanel,
+  .activityPanel {
+    padding: 16px;
   }
 }
 
 @media (max-width: 480px) {
-  .userProfile {
-    padding: var(--space-sm);
-  }
-
-  .userCard {
-    padding: var(--space-lg);
-  }
-
-  .userHeader {
+  .profileHero {
     flex-direction: column;
-    text-align: center;
-    gap: var(--space-md);
+    align-items: flex-start;
+    text-align: left;
   }
-
-  .userName {
-    font-size: var(--font-size-lg);
-  }
-
-  .userAvatar img {
-    width: 72px;
-    height: 72px;
-  }
-
-  .statsGrid {
-    grid-template-columns: 1fr;
-    gap: var(--space-sm);
-  }
-
-  .statItem {
-    padding: var(--space-sm);
-  }
-
-  .menuItem {
-    padding: var(--space-sm) var(--space-md);
-  }
-
-  .achievementsCard,
-  .activityCard {
-    padding: var(--space-lg);
-  }
-
-  .achievementItem,
-  .activityItem {
-    padding: var(--space-sm);
-  }
-}
-
-/* ✏️ 编辑用户名对话框 - 现代设计 */
-.editNameDialog {
-  border-radius: var(--card-radius-large);
-  overflow: hidden;
-  backdrop-filter: blur(20px);
-}
-
-.editNameContent {
-  padding: var(--space-lg) 0;
-}
-
-.editNameContent .rv-field {
-  border-radius: var(--card-radius);
-  border: 2px solid var(--gray-200);
-  background: var(--gray-50);
-  transition: all var(--transition-normal);
-  margin: var(--space-sm) 0;
-}
-
-.editNameContent .rv-field:focus-within {
-  border-color: var(--primary-400);
-  background: white;
-  box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.1);
-  transform: translateY(-2px);
-}
-
-.editNameContent .rv-field input {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--gray-800);
-  padding: var(--space-md);
-}
-
-.editNameContent .rv-field input::placeholder {
-  color: var(--gray-400);
-  font-style: italic;
-}
-
-/* ✨ 全局动画效果 */
-.userProfile * {
-  animation-fill-mode: both;
-}
-
-/* 🔄 加载状态 */
-.loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-  font-size: var(--font-size-base);
-  color: var(--gray-600);
-}
-
-.loading::before {
-  content: "👤";
-  font-size: 48px;
-  margin-right: var(--space-md);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-/* 🎆 特殊效果 */
-.userCard,
-.statsCard,
-.menuCard,
-.achievementsCard,
-.activityCard {
-  transform-origin: center;
-  will-change: transform, box-shadow;
-}
-
-/* 🔍 聚焦效果 */
-.userCard:focus-within,
-.statsCard:focus-within,
-.menuCard:focus-within {
-  outline: 2px solid var(--primary-400);
-  outline-offset: 2px;
 }

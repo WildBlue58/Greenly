@@ -1,54 +1,73 @@
 import React, { useState, useEffect } from "react";
-import { Card, Button, Cell, Tag, Dialog, Field } from "react-vant";
+import { Dialog, Field } from "react-vant";
 import {
-  UserO,
-  SettingO,
-  StarO,
-  FlowerO,
-  ServiceO,
+  Arrow,
+  AwardO,
   ChatO,
   Edit,
+  FlowerO,
+  Lock,
+  NotesO,
+  ServiceO,
+  SettingO,
 } from "@react-vant/icons";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../../../store";
+import type { CareRecord, CareTask } from "../../../store/types";
 import { useCare } from "../../../hooks/useCare";
 import { AvatarUpload } from "../../../components/common";
+import { PlantGlyph } from "../../../components/common/PlantGlyph";
+import type { PlantGlyphName } from "../../../components/common/PlantGlyph";
 import { formatRelativeDate } from "../../../utils/date";
-import styles from "./profile.module.css";
 import { useTitle } from "../../../hooks";
+import ui from "../../../components/common/ui.module.css";
+import styles from "./profile.module.css";
+
+const getActivityGlyph = (type?: string): PlantGlyphName => {
+  switch (type) {
+    case "water":
+      return "water";
+    case "fertilize":
+      return "fertilize";
+    case "prune":
+      return "prune";
+    case "repot":
+      return "repot";
+    default:
+      return "leaf";
+  }
+};
 
 const UserProfile: React.FC = () => {
   useTitle();
-  const { user, plants, updateProfile } = useStore();
-  const { careTasks, careRecords, fetchCareTasks, fetchCareRecords } =
-    useCare();
+  const { user, plants = [], updateProfile } = useStore();
+  const { careTasks, careRecords, fetchCareTasks, fetchCareRecords } = useCare();
   const navigate = useNavigate();
   const [showEditName, setShowEditName] = useState(false);
   const [newName, setNewName] = useState(user?.name || "");
   const [isUpdating, setIsUpdating] = useState(false);
-  // const [activeTab, setActiveTab] = useState<"profile" | "stats" | "settings">(
-  //   "profile"
-  // );
 
-  // 获取养护任务和记录数据
+  const records = Array.isArray(careRecords)
+    ? (careRecords as CareRecord[])
+    : [];
+
   useEffect(() => {
     fetchCareTasks();
     fetchCareRecords();
   }, [fetchCareTasks, fetchCareRecords]);
 
-  // 计算用户活跃天数（基于用户创建时间）
   const calculateDaysActive = () => {
     if (!user?.createdAt) return 30;
     const createdDate = new Date(user.createdAt);
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - createdDate.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return Math.max(diffDays, 1); // 至少1天
+    return Math.max(diffDays, 1);
   };
 
   const userStats = {
     totalPlants: plants.length,
-    healthyPlants: plants.filter((p: any) => p.status === "healthy").length,
+    healthyPlants: plants.filter((p) => p.status === "healthy").length,
     careTasks: careTasks.length,
     daysActive: calculateDaysActive(),
   };
@@ -57,49 +76,39 @@ const UserProfile: React.FC = () => {
     {
       icon: FlowerO,
       title: "我的植物",
-      desc: `${userStats.totalPlants} 株植物`,
-      color: "#4CAF50",
-      onClick: () => {
-        navigate("/plant");
-      },
+      desc: `${userStats.totalPlants} 株植物档案`,
+      tone: "lime",
+      onClick: () => navigate("/plant"),
     },
     {
       icon: ServiceO,
       title: "养护记录",
-      desc: "查看养护历史",
-      color: "#8BC34A",
-      onClick: () => {
-        navigate("/care");
-      },
+      desc: "查看养护任务与历史记录",
+      tone: "moss",
+      onClick: () => navigate("/care"),
     },
     {
       icon: ChatO,
-      title: "AI助手",
-      desc: "智能养护咨询",
-      color: "#2196F3",
-      onClick: () => {
-        navigate("/ai");
-      },
+      title: "AI 助手",
+      desc: "植物识别与养护咨询",
+      tone: "clay",
+      onClick: () => navigate("/ai"),
     },
     {
       icon: SettingO,
       title: "设置",
-      desc: "应用设置",
-      color: "#FF9800",
-      onClick: () => {
-        // 暂时导航到用户资料页面，因为设置页面还未实现
-        navigate("/user/profile");
-      },
+      desc: "个人资料与应用设置",
+      tone: "muted",
+      onClick: () => navigate("/user/profile"),
     },
   ];
 
-  // 计算成就状态
   const calculateAchievements = () => {
     const completedTasks = careTasks.filter(
-      (task: any) => task.completed
+      (task: CareTask) => task.completed
     ).length;
     const healthyPlantsCount = plants.filter(
-      (p: any) => p.status === "healthy"
+      (p) => p.status === "healthy"
     ).length;
 
     return [
@@ -110,25 +119,25 @@ const UserProfile: React.FC = () => {
       },
       {
         name: "养护达人",
-        desc: "完成10次养护任务",
+        desc: "完成 10 次养护任务",
         earned: completedTasks >= 10,
       },
       {
         name: "绿手指",
-        desc: "拥有5株健康植物",
+        desc: "拥有 5 株健康植物",
         earned: healthyPlantsCount >= 5,
       },
       {
-        name: "AI专家",
-        desc: "使用AI助手10次",
-        earned: false, // 暂时设为false，因为AI使用次数统计功能还未实现
+        name: "AI 专家",
+        desc: "使用 AI 助手 10 次",
+        earned: false,
       },
     ];
   };
 
   const achievements = calculateAchievements();
+  const earnedCount = achievements.filter((item) => item.earned).length;
 
-  // 处理用户名编辑
   const handleEditName = () => {
     setNewName(user?.name || "");
     setShowEditName(true);
@@ -158,204 +167,207 @@ const UserProfile: React.FC = () => {
     setNewName(user?.name || "");
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    navigate("/");
+    window.location.reload();
+  };
+
   return (
-    <div className={styles.userProfile}>
-      {/* 用户信息卡片 */}
-      <Card className={styles.userCard}>
-        <div className={styles.userHeader}>
-          <AvatarUpload
-            src={user?.avatar}
-            alt={user?.name || "用户头像"}
-            size={80}
-            className={styles.userAvatar}
-          />
-          <div className={styles.userInfo}>
-            <div className={styles.userNameSection}>
-              <h2 className={styles.userName}>{user?.name || "植物爱好者"}</h2>
-              <Button
-                type="primary"
-                size="mini"
-                icon={<Edit />}
-                className={styles.editNameBtn}
-                onClick={handleEditName}
-              >
-                编辑
-              </Button>
-            </div>
-            <p className={styles.userBio}>热爱植物，享受养护的乐趣 🌱</p>
-            <div className={styles.userTags}>
-              <Tag color="#4CAF50" className={styles.userTag}>
-                植物新手
-              </Tag>
-              <Tag color="#8BC34A" className={styles.userTag}>
-                活跃用户
-              </Tag>
-            </div>
-          </div>
+    <div className={ui.page}>
+      <div className={ui.pageHead}>
+        <div className={ui.pageHeadCopy}>
+          <h1 className={ui.title}>个人中心</h1>
+          <p className={ui.subtitle}>
+            管理你的头像与昵称，回看最近的养护足迹和已经拿到的小成就。
+          </p>
         </div>
-      </Card>
-
-      {/* 统计概览 */}
-      <Card className={styles.statsCard}>
-        <div className={styles.statsGrid}>
-          <div className={styles.statItem}>
-            <div className={styles.statIcon}>
-              <FlowerO color="#4CAF50" />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{userStats.totalPlants}</div>
-              <div className={styles.statLabel}>总植物</div>
-            </div>
-          </div>
-          <div className={styles.statItem}>
-            <div className={styles.statIcon}>
-              <StarO color="#8BC34A" />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{userStats.healthyPlants}</div>
-              <div className={styles.statLabel}>健康植物</div>
-            </div>
-          </div>
-          <div className={styles.statItem}>
-            <div className={styles.statIcon}>
-              <ServiceO color="#2196F3" />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{userStats.careTasks}</div>
-              <div className={styles.statLabel}>养护任务</div>
-            </div>
-          </div>
-          <div className={styles.statItem}>
-            <div className={styles.statIcon}>
-              <UserO color="#FF9800" />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{userStats.daysActive}</div>
-              <div className={styles.statLabel}>活跃天数</div>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* 功能菜单 */}
-      <Card className={styles.menuCard}>
-        <div className={styles.menuList}>
-          {menuItems.map((item, index) => (
-            <Cell
-              key={index}
-              title={item.title}
-              label={item.desc}
-              isLink
-              onClick={item.onClick}
-              className={styles.menuItem}
-            >
-              <div
-                className={styles.menuIcon}
-                style={{ backgroundColor: item.color }}
-              >
-                <item.icon color="white" />
-              </div>
-            </Cell>
-          ))}
-        </div>
-      </Card>
-
-      {/* 成就系统 */}
-      <Card className={styles.achievementsCard}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>我的成就</h3>
-          <span className={styles.achievementCount}>
-            {achievements.filter((a) => a.earned).length}/{achievements.length}
-          </span>
-        </div>
-        <div className={styles.achievementsList}>
-          {achievements.map((achievement, index) => (
-            <div
-              key={index}
-              className={`${styles.achievementItem} ${
-                achievement.earned ? styles.earned : styles.locked
-              }`}
-            >
-              <div className={styles.achievementIcon}>
-                {achievement.earned ? "🏆" : "🔒"}
-              </div>
-              <div className={styles.achievementInfo}>
-                <div className={styles.achievementName}>{achievement.name}</div>
-                <div className={styles.achievementDesc}>{achievement.desc}</div>
-              </div>
-              <div className={styles.achievementStatus}>
-                {achievement.earned ? (
-                  <Tag color="#4CAF50">已获得</Tag>
-                ) : (
-                  <Tag color="#999">未获得</Tag>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* 最近活动 */}
-      <Card className={styles.activityCard}>
-        <div className={styles.cardHeader}>
-          <h3 className={styles.cardTitle}>最近活动</h3>
-        </div>
-        <div className={styles.activityList}>
-          {careRecords.length > 0 ? (
-            careRecords.slice(0, 3).map((record: any) => (
-              <div key={record.id} className={styles.activityItem}>
-                <div className={styles.activityIcon}>
-                  {record.type === "water"
-                    ? "💧"
-                    : record.type === "fertilize"
-                    ? "🌱"
-                    : record.type === "prune"
-                    ? "✂️"
-                    : record.type === "repot"
-                    ? "🪴"
-                    : "🌿"}
-                </div>
-                <div className={styles.activityContent}>
-                  <div className={styles.activityTitle}>{record.title}</div>
-                  <div className={styles.activityDesc}>
-                    {record.plantName} -{" "}
-                    {formatRelativeDate(new Date(record.completedAt))}
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className={styles.emptyActivity}>
-              <div className={styles.emptyActivityIcon}>📝</div>
-              <div className={styles.emptyActivityText}>暂无活动记录</div>
-            </div>
-          )}
-        </div>
-      </Card>
-
-      {/* 退出登录 */}
-      <div className={styles.logoutSection}>
-        <Button
-          type="danger"
-          size="large"
-          block
-          className={styles.logoutButton}
-          onClick={() => {
-            // 退出登录逻辑
-            localStorage.removeItem("user");
-            localStorage.removeItem("token");
-            navigate("/");
-            window.location.reload();
-          }}
-        >
-          退出登录
-        </Button>
       </div>
 
-      {/* 编辑用户名对话框 */}
+      <section className={styles.profileHero}>
+        <AvatarUpload
+          src={user?.avatar}
+          alt={user?.name || "用户头像"}
+          size={88}
+        />
+        <div className={styles.profileInfo}>
+          <div className={styles.nameRow}>
+            <h2 className={styles.userName}>{user?.name || "植物爱好者"}</h2>
+            <button
+              type="button"
+              className={styles.editNameButton}
+              onClick={handleEditName}
+            >
+              <Edit />
+              编辑昵称
+            </button>
+          </div>
+          <p className={styles.userBio}>热爱植物，享受养护的乐趣。</p>
+          <div className={styles.userTags}>
+            <span className={`${ui.pill} ${ui.pillHealthy}`}>植物新手</span>
+            <span className={`${ui.pill} ${ui.pillMuted}`}>活跃用户</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className={styles.statsStrip}
+        aria-label="个人养护数据概览"
+      >
+        <div className={styles.statItem}>
+          <span>总植物</span>
+          <strong>{userStats.totalPlants}</strong>
+        </div>
+        <div className={styles.statItem}>
+          <span>健康植物</span>
+          <strong>{userStats.healthyPlants}</strong>
+        </div>
+        <div className={styles.statItem}>
+          <span>养护任务</span>
+          <strong>{userStats.careTasks}</strong>
+        </div>
+        <div className={styles.statItem}>
+          <span>活跃天数</span>
+          <strong>{userStats.daysActive}</strong>
+        </div>
+      </section>
+
+      <div className={styles.contentGrid}>
+        <div className={styles.mainColumn}>
+          <section className={`${ui.panel} ${styles.menuPanel}`}>
+            <div className={ui.panelHead}>
+              <div>
+                <h2 className={ui.panelTitle}>我的空间</h2>
+                <p className={ui.panelSub}>快速回到常用的养护入口。</p>
+              </div>
+            </div>
+            <div className={styles.menuList}>
+              {menuItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    className={styles.menuRow}
+                    onClick={item.onClick}
+                  >
+                    <span
+                      className={`${styles.menuIcon} ${styles[item.tone]}`}
+                    >
+                      <Icon />
+                    </span>
+                    <span className={styles.menuCopy}>
+                      <strong>{item.title}</strong>
+                      <small>{item.desc}</small>
+                    </span>
+                    <Arrow className={styles.menuArrow} />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className={`${ui.panel} ${styles.achievementsPanel}`}>
+            <div className={ui.panelHead}>
+              <div>
+                <h2 className={ui.panelTitle}>我的成就</h2>
+                <p className={ui.panelSub}>
+                  已获得 {earnedCount} / {achievements.length}
+                </p>
+              </div>
+            </div>
+            <ul className={styles.achievementList}>
+              {achievements.map((achievement) => (
+                <li
+                  key={achievement.name}
+                  className={`${styles.achievementRow} ${
+                    achievement.earned ? "" : styles.achievementLocked
+                  }`}
+                >
+                  <span
+                    className={`${styles.achievementIcon} ${
+                      achievement.earned
+                        ? styles.achievementIconEarned
+                        : ""
+                    }`}
+                  >
+                    {achievement.earned ? <AwardO /> : <Lock />}
+                  </span>
+                  <span className={styles.achievementCopy}>
+                    <strong>{achievement.name}</strong>
+                    <small>{achievement.desc}</small>
+                  </span>
+                  <span
+                    className={`${ui.pill} ${
+                      achievement.earned ? ui.pillHealthy : ui.pillMuted
+                    }`}
+                  >
+                    {achievement.earned ? "已获得" : "未获得"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside className={styles.sideColumn}>
+          <section className={`${ui.panel} ${styles.activityPanel}`}>
+            <div className={ui.panelHead}>
+              <div>
+                <h2 className={ui.panelTitle}>最近活动</h2>
+                <p className={ui.panelSub}>最近的养护记录会出现在这里。</p>
+              </div>
+            </div>
+            {records.length > 0 ? (
+              <ul className={styles.activityList}>
+                {records.slice(0, 4).map((record) => (
+                  <li key={record.id} className={styles.activityRow}>
+                    <span className={styles.activityIcon}>
+                      <PlantGlyph
+                        name={getActivityGlyph(record.type)}
+                        size={17}
+                      />
+                    </span>
+                    <span className={styles.activityCopy}>
+                      <strong>{record.title}</strong>
+                      <small>
+                        {record.plantName} ·{" "}
+                        {formatRelativeDate(new Date(record.completedAt))}
+                      </small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={styles.emptyActivity}>
+                <span className={styles.emptyActivityIcon}>
+                  <NotesO />
+                </span>
+                <strong>暂无活动记录</strong>
+                <p>完成一次养护任务后，这里会留下最近的照顾足迹。</p>
+              </div>
+            )}
+          </section>
+
+          <section className={styles.logoutSection}>
+            <button
+              type="button"
+              className={`${ui.btnDanger} ${styles.logoutButton}`}
+              onClick={handleLogout}
+            >
+              退出登录
+            </button>
+            <p className={styles.logoutHint}>
+              退出后，本地保存的植物与养护数据仍会保留。
+            </p>
+          </section>
+        </aside>
+      </div>
+
       <Dialog
         visible={showEditName}
-        title="编辑用户名"
+        title="编辑昵称"
         showCancelButton
         confirmButtonText={isUpdating ? "保存中..." : "保存"}
         cancelButtonText="取消"
@@ -367,11 +379,11 @@ const UserProfile: React.FC = () => {
           <Field
             value={newName}
             onChange={setNewName}
-            placeholder="请输入新的用户名"
+            placeholder="请输入新的昵称"
             maxLength={20}
             showWordLimit
             clearable
-            label="用户名"
+            label="昵称"
             autoFocus
           />
         </div>
