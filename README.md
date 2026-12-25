@@ -1,243 +1,107 @@
-# 🌱 Greenly - 智能植物养护助手
+<div align="center">
 
-[![React](https://img.shields.io/badge/React-18+-blue.svg)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8+-blue.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.3+-yellow.svg)](https://vitejs.dev/)
-[![React Vant](https://img.shields.io/badge/React%20Vant-3.3+-green.svg)](https://react-vant.3lang.dev/)
-[![Zustand](https://img.shields.io/badge/Zustand-5.0+-orange.svg)](https://zustand-demo.pmnd.rs/)
+# Greenly · 小养
 
-> 一款基于 React 18+ 的智能植物养护助手，集成 AI 识别、个性化养护计划、生长记录追踪等功能，为用户提供全方位的植物养护解决方案。
+### 让每一片叶子，都有自己的节奏
 
-## ✨ 项目亮点
+面向植物爱好者的智能养护工作台：把植物档案、今日养护、计划提醒与 AI 咨询，收进一张安静、清晰、真正好用的桌面与移动界面。
 
-### 🤖 AI 智能功能
+[![React](https://img.shields.io/badge/React-18-20232a?style=for-the-badge&logo=react&logoColor=61dafb)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Zustand](https://img.shields.io/badge/Zustand-5-f2b84b?style=for-the-badge)](https://zustand.docs.pmnd.rs/)
 
-- **植物识别** - 拍照识别植物品种，获取专业养护建议
-- **AI 聊天助手** - 多模型支持（DeepSeek、Kimi），智能养护咨询
-- **图片生成** - 根据描述生成植物相关图片
-- **智能诊断** - 植物健康状态智能分析
-
-### 🌿 植物管理
-
-- **植物档案** - 完整的植物信息管理
-- **生长记录** - 详细的养护历史追踪
-- **状态监控** - 实时植物健康状态监控
-- **搜索筛选** - 快速查找和管理植物
-
-### 📅 养护计划
-
-- **个性化计划** - 根据植物品种生成专属养护计划
-- **任务管理** - 智能提醒和任务完成追踪
-- **养护统计** - 详细的养护数据分析和可视化
-- **进度追踪** - 养护任务完成进度监控
-
-### 👤 用户系统
-
-- **个人资料** - 用户信息管理和头像上传
-- **成就系统** - 养护成就和等级体系
-- **数据统计** - 个人养护数据统计
-- **设置管理** - 个性化应用设置
-
-## 🛠️ 技术栈
-
-### 前端框架
-
-- **React 18+** - 现代 React 开发，函数式组件 + Hooks
-- **TypeScript** - 类型安全的 JavaScript 开发
-- **React Router DOM** - SPA 路由管理，支持懒加载
-
-### 状态管理
-
-- **Zustand** - 轻量级状态管理，相比 Redux 更简洁
-- **自定义 Hooks** - 业务逻辑封装和复用
-
-### UI 组件库
-
-- **React Vant** - 移动端 UI 组件库，70% 常用组件已封装
-- **CSS Modules** - 模块化样式，避免样式冲突
-
-### 构建工具
-
-- **Vite** - 现代构建工具，快速热重载
-- **PostCSS + postcss-pxtorem** - 移动端适配，px 自动转 rem
-
-### 移动端适配
-
-- **lib-flexible** - 阿里移动端适配方案
-- **响应式设计** - 完美适配各种移动设备
-
-### AI 集成
-
-- **多模型支持** - DeepSeek、Kimi、Doubao 等 LLM 模型
-- **流式输出** - 实时 AI 响应
-- **上下文管理** - LRU 缓存机制
-
-### 开发工具
-
-- **ESLint** - 代码质量检查
-- **TypeScript** - 类型检查和智能提示
-- **Vite Mock** - 开发环境数据模拟
-
-## 🚀 快速开始
-
-### 环境要求
-
-- Node.js >= 16.0.0
-- npm >= 8.0.0 或 pnpm >= 7.0.0
-
-### 安装依赖
-
-```bash
-# 使用 pnpm（推荐）
-pnpm install
-
-# 或使用 npm
-npm install
-```
-
-### 启动开发服务器
-
-```bash
-# 开发模式
-pnpm dev
-
-# 或
-npm run dev
-```
-
-### 构建生产版本
-
-```bash
-# 构建
-pnpm build
-
-# 预览构建结果
-pnpm preview
-```
-
-## 🪄🪄项目结构
-
-```bash
-src/
-├── components/          # 通用组件
-│   ├── common/         # 基础组件（Loading、AvatarUpload等）
-│   ├── plant/          # 植物相关组件
-│   ├── care/           # 养护相关组件
-│   ├── ai/             # AI 相关组件
-│   └── layout/         # 布局组件
-├── pages/              # 页面组件
-│   ├── home/           # 首页
-│   ├── plant/          # 植物管理（列表、详情、添加、编辑）
-│   ├── care/           # 养护管理（计划、记录、统计）
-│   ├── ai/             # AI 功能（识别、聊天、生成）
-│   ├── user/           # 用户中心（资料、设置）
-│   └── error/          # 错误页面
-├── store/              # 状态管理（Zustand）
-│   ├── user.ts         # 用户状态
-│   ├── plant.ts        # 植物状态
-│   ├── care.ts         # 养护状态
-│   └── ai.ts           # AI 状态
-├── hooks/              # 自定义 Hooks
-│   ├── usePlant.ts     # 植物相关逻辑
-│   ├── useCare.ts      # 养护相关逻辑
-│   ├── useAI.ts        # AI 相关逻辑
-│   └── useAuth.ts      # 认证相关逻辑
-├── api/                # API 接口
-├── utils/              # 工具函数
-└── assets/             # 静态资源
-```
-
-## 🎯 核心功能
-
-### 1. 植物识别
-
-- 拍照上传植物图片
-- AI 智能识别植物品种
-- 获取专业养护建议和注意事项
-- 支持多种植物品种识别
-
-### 2. AI 聊天助手
-
-- 多模型支持（DeepSeek、Kimi）
-- 流式输出，实时响应
-- 上下文管理，智能对话
-- 植物养护专业咨询
-
-### 3. 植物管理
-
-- 添加、编辑、删除植物信息
-- 植物状态监控（健康、需要养护）
-- 植物图片上传和管理
-- 搜索和筛选功能
-
-### 4. 养护计划
-
-- 个性化养护计划生成
-- 养护任务创建和管理
-- 任务完成状态追踪
-- 养护记录历史查看
-
-### 5. 用户系统
-
-- 用户资料管理
-- 头像上传功能
-- 成就系统（植物新手、养护达人等）
-- 个人数据统计
-
-## 🔧 开发特性
-
-### 性能优化
-
-- **懒加载** - React.lazy + Suspense 路由懒加载
-- **组件记忆化** - React.memo 性能优化
-- **函数记忆化** - useCallback 和 useMemo
-- **图片懒加载** - IntersectionObserver API
-
-### 移动端顶级适配
-
-- **响应式设计** - 完美适配各种移动设备
-- **触摸优化** - 移动端交互体验优化
-- **rem 适配** - 等比例缩放，完美还原设计稿
-
-### 代码质量
-
-- **TypeScript** - 类型安全，智能提示
-- **ESLint** - 代码规范检查
-- **模块化设计** - 组件和逻辑高度复用
-
-## 🌟 技术亮点
-
-1. **现代化技术栈** - React 18+ + TypeScript + Vite
-2. **移动端优化** - lib-flexible + postcss-pxtorem 完美适配
-3. **AI 集成** - 多模型 LLM 集成，智能植物识别
-4. **性能优化** - 多层次性能优化策略
-5. **用户体验** - 骨架屏、懒加载、瀑布流等优化
-6. **代码质量** - TypeScript + ESLint + 设计模式
-
-## 📱 移动端特性
-
-- **响应式布局** - 完美适配各种屏幕尺寸
-- **触摸友好** - 优化的移动端交互体验
-- **性能优化** - 针对移动端的性能优化
-- **离线支持** - 本地数据缓存和离线功能
-
-## 🤝 贡献指南
-
-1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
-
-## 📄 许可证
-
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情
-
-## 📞 联系方式
-
-- 项目链接：[https://github.com/WildBlue58/greenly](https://github.com/WildBlue58/greenly)
-- 问题反馈：[Issues](https://github.com/WildBlue58/greenly/issues)
+</div>
 
 ---
 
-⭐ 如果这个项目对您有帮助，请给我们一个星标！
+## 预览
+
+<p align="center">
+  <img src="./docs/preview/greenly-desktop.png" alt="Greenly 小养桌面端首页" width="920" />
+</p>
+
+<p align="center">
+  <img src="./docs/preview/greenly-mobile.png" alt="Greenly 小养移动端首页" width="260" />
+</p>
+
+## 这次 UI/UX 改造
+
+Greenly 从“绿色渐变卡片堆叠”改成了 **Botanical Atelier / 植物养护手账**。方向不是复刻某个品牌，而是把专业植物管理产品里最有效的结构，翻译成 Greenly 自己的产品气质：
+
+- **先回答最重要的问题**：我的植物现在怎么样、哪些需要关注、今天还要做什么。
+- **减少层级噪音**：用一张连续的健康信息条替代四张同构指标卡；让植物本身成为首屏的视觉主角。
+- **桌面与手机分别构图**：桌面端使用 1180px 工作台，移动端使用紧凑单列和可访问的底部导航。
+- **可访问性从组件开始**：语义化标题、跳转主内容链接、清晰的 `:focus-visible` 状态、图片替代文本与减少动态效果支持。
+- **参考方向**：[Mobbin](https://mobbin.com) 的植物养护信息层级、[shadcn/ui](https://ui.shadcn.com) 的组件结构、[Tailark](https://tailark.com) 的编辑式构图、[Refero](https://refero.design) 的状态设计。
+
+完整设计规则见 [`DESIGN.md`](./DESIGN.md)，产品事实与边界见 [`PRODUCT.md`](./PRODUCT.md)。
+
+## 核心体验
+
+| 模块 | 体验重点 |
+| --- | --- |
+| 植物档案 | 记录名称、品种、位置、浇水周期与植物照片，桌面端以大卡片展示重点植物 |
+| 健康概览 | 一屏汇总植物总数、健康数量、需关注数量与今日任务 |
+| 养护计划 | 将浇水、光照、施肥等安排集中到同一条工作流中 |
+| AI 助手 | 支持植物识别与养护咨询，失败或未配置密钥时给出清晰提示 |
+| 用户中心 | 头像、个人资料与本地状态同步 |
+| 本地演示 | 通过 mock 数据即可完整体验首页、植物与养护流程 |
+
+## 技术栈
+
+```text
+React 18 · TypeScript · Vite 6
+React Router · Zustand · React Vant
+CSS Modules · Vite Mock
+```
+
+应用源码位于 `src/`，使用 `.ts` / `.tsx` 编写；旧版 `lib-flexible + pxtorem` 在桌面端会造成整体缩放失真，本次已移除，改为真实响应式布局。
+
+## 快速开始
+
+环境要求：Node.js 18+、pnpm 8+。
+
+```bash
+pnpm install
+pnpm dev
+```
+
+生产构建：
+
+```bash
+pnpm build
+pnpm preview
+```
+
+## 项目结构
+
+```text
+src/
+├── components/          # 布局、植物、养护、AI 与通用组件
+├── pages/
+│   ├── home/            # 改造后的首页
+│   ├── plant/           # 植物列表、详情、添加与编辑
+│   ├── care/            # 养护计划与任务
+│   ├── ai/              # AI 聊天与识别
+│   └── user/            # 个人资料
+├── store/               # Zustand 状态管理
+├── hooks/               # 植物、养护、认证与 AI 逻辑
+├── api/                 # 接口封装
+├── utils/               # 请求、校验、日期与本地存储
+└── index.css            # 全局设计令牌与基础样式
+public/
+└── plants/              # 演示植物照片
+docs/preview/            # README 预览图
+```
+
+## 设计与实现原则
+
+- 先确定产品的语气、约束与记忆点，再写界面，不把所有页面做成同一种 SaaS 模板。
+- 一个页面只安排一个主要视觉动线：首页先看植物状态，再进入植物与养护。
+- 颜色、圆角、边框与动效都从同一套令牌出发；触控目标不小于 44px。
+- 构建结果必须成功；本项目不新增自动化测试文件，交互由维护者在真实浏览器中验收。
+
+## 许可与素材
+
+演示植物照片来自 Unsplash，仅用于本地界面预览；产品功能与数据仍由 Greenly 自身模块提供。
