@@ -1,4 +1,9 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   HomeO,
@@ -9,10 +14,10 @@ import {
   Search,
   Plus,
   ArrowLeft,
+  Close,
 } from "@react-vant/icons";
 import styles from "./layout.module.css";
 
-// Header 组件
 interface HeaderProps {
   title?: string;
   showBack?: boolean;
@@ -51,13 +56,20 @@ export const Header: React.FC<HeaderProps> = ({
             <ArrowLeft />
           </button>
         )}
-        <div className={styles.wordmark}>
-          <span className={styles.wordmarkMark}>G</span>
+        <button
+          type="button"
+          className={styles.wordmark}
+          onClick={() => navigate("/")}
+          aria-label="Greenly 小养，返回首页"
+        >
+          <span className={styles.wordmarkMark} aria-hidden="true">
+            G
+          </span>
           <span className={styles.wordmarkCopy}>
             <small>GREENLY</small>
             <strong>{title}</strong>
           </span>
-        </div>
+        </button>
       </div>
       {rightContent && (
         <div className={styles.redesignHeaderRight}>{rightContent}</div>
@@ -66,7 +78,6 @@ export const Header: React.FC<HeaderProps> = ({
   );
 };
 
-// Footer 组件
 interface FooterProps {
   children?: React.ReactNode;
   className?: string;
@@ -78,7 +89,6 @@ export const Footer: React.FC<FooterProps> = ({ children, className = "" }) => {
   );
 };
 
-// Sidebar 组件
 interface SidebarProps {
   visible: boolean;
   onClose: () => void;
@@ -92,10 +102,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
   children,
   className = "",
 }) => {
+  useEffect(() => {
+    if (!visible) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [visible, onClose]);
+
   return (
     <>
-      {visible && <div className={styles.sidebarOverlay} onClick={onClose} />}
+      {visible && (
+        <button
+          type="button"
+          className={styles.sidebarOverlay}
+          onClick={onClose}
+          aria-label="关闭快捷操作"
+        />
+      )}
       <div
+        id="quick-actions-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quick-actions-title"
+        aria-hidden={!visible}
         className={`${styles.sidebar} ${
           visible ? styles.visible : ""
         } ${className}`}
@@ -106,7 +139,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 };
 
-// Navigation 组件
 interface NavigationProps {
   active: string;
   onChange: (value: string) => void;
@@ -129,13 +161,6 @@ export const Navigation: React.FC<NavigationProps> = ({
     []
   );
 
-  const handleChange = useCallback(
-    (name: string | number) => {
-      onChange(name as string);
-    },
-    [onChange]
-  );
-
   return (
     <nav
       className={`${styles.redesignNav} ${className}`}
@@ -144,6 +169,7 @@ export const Navigation: React.FC<NavigationProps> = ({
       <div className={styles.navInner}>
         {tabs.map((tab) => {
           const isActive = active === tab.key;
+          const Icon = tab.icon;
           return (
             <button
               key={tab.key}
@@ -152,9 +178,9 @@ export const Navigation: React.FC<NavigationProps> = ({
                 isActive ? styles.navButtonActive : ""
               }`}
               aria-current={isActive ? "page" : undefined}
-              onClick={() => handleChange(tab.key)}
+              onClick={() => onChange(tab.key)}
             >
-              <tab.icon />
+              <Icon />
               <span>{tab.title}</span>
             </button>
           );
@@ -164,7 +190,6 @@ export const Navigation: React.FC<NavigationProps> = ({
   );
 };
 
-// Layout 主组件
 interface LayoutProps {
   showHeader?: boolean;
   showFooter?: boolean;
@@ -182,7 +207,6 @@ export const Layout: React.FC<LayoutProps> = ({
   const navigate = useNavigate();
   const [sidebarVisible, setSidebarVisible] = useState(false);
 
-  // 根据当前路径确定激活的标签
   const activeTab = useMemo(() => {
     const path = location.pathname;
     if (path.startsWith("/plant")) return "plant";
@@ -207,12 +231,20 @@ export const Layout: React.FC<LayoutProps> = ({
     setSidebarVisible(false);
   }, []);
 
+  const goTo = useCallback(
+    (path: string) => {
+      navigate(path);
+      handleSidebarClose();
+    },
+    [navigate, handleSidebarClose]
+  );
+
   return (
     <div className={`${styles.layout} ${className}`}>
       <a className={styles.skipLink} href="#main-content">
         跳到主要内容
       </a>
-      {/* Header */}
+
       {showHeader && (
         <Header
           title={headerProps.title || "小养"}
@@ -223,10 +255,12 @@ export const Layout: React.FC<LayoutProps> = ({
               <button
                 type="button"
                 className={styles.headerButton}
-                aria-label="打开快捷操作"
+                aria-label={sidebarVisible ? "关闭快捷操作" : "打开快捷操作"}
+                aria-expanded={sidebarVisible}
+                aria-controls="quick-actions-panel"
                 onClick={handleSidebarToggle}
               >
-                <Plus />
+                {sidebarVisible ? <Close /> : <Plus />}
               </button>
             </div>
           }
@@ -234,51 +268,72 @@ export const Layout: React.FC<LayoutProps> = ({
         />
       )}
 
-      {/* Main Content */}
       <main id="main-content" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
 
-      {/* Footer Navigation */}
       {showFooter && (
         <Navigation active={activeTab} onChange={handleTabChange} />
       )}
 
-      {/* Sidebar */}
       <Sidebar visible={sidebarVisible} onClose={handleSidebarClose}>
         <div className={styles.sidebarContent}>
-          <h3 className={styles.sidebarTitle}>快速操作</h3>
+          <div className={styles.sidebarHead}>
+            <div>
+              <h2 id="quick-actions-title" className={styles.sidebarTitle}>
+                快捷操作
+              </h2>
+              <p className={styles.sidebarSub}>为你的植物做点什么</p>
+            </div>
+            <button
+              type="button"
+              className={styles.sidebarClose}
+              onClick={handleSidebarClose}
+              aria-label="关闭快捷操作"
+            >
+              <Close />
+            </button>
+          </div>
           <div className={styles.sidebarMenu}>
-            <div
+            <button
+              type="button"
               className={styles.sidebarItem}
-              onClick={() => {
-                navigate("/plant/add");
-                handleSidebarClose();
-              }}
+              onClick={() => goTo("/plant/add")}
             >
-              <Plus />
-              <span>添加植物</span>
-            </div>
-            <div
+              <span className={`${styles.sidebarIcon} ${styles.sidebarIconLime}`}>
+                <Plus />
+              </span>
+              <span className={styles.sidebarItemCopy}>
+                <strong>添加植物</strong>
+                <small>建立一份新的植物档案</small>
+              </span>
+            </button>
+            <button
+              type="button"
               className={styles.sidebarItem}
-              onClick={() => {
-                navigate("/care");
-                handleSidebarClose();
-              }}
+              onClick={() => goTo("/care")}
             >
-              <ServiceO />
-              <span>养护计划</span>
-            </div>
-            <div
+              <span className={`${styles.sidebarIcon} ${styles.sidebarIconMoss}`}>
+                <ServiceO />
+              </span>
+              <span className={styles.sidebarItemCopy}>
+                <strong>养护计划</strong>
+                <small>查看今天与接下来的任务</small>
+              </span>
+            </button>
+            <button
+              type="button"
               className={styles.sidebarItem}
-              onClick={() => {
-                navigate("/ai/chat");
-                handleSidebarClose();
-              }}
+              onClick={() => goTo("/ai")}
             >
-              <ChatO />
-              <span>AI咨询</span>
-            </div>
+              <span className={`${styles.sidebarIcon} ${styles.sidebarIconClay}`}>
+                <ChatO />
+              </span>
+              <span className={styles.sidebarItemCopy}>
+                <strong>AI 咨询</strong>
+                <small>识别植物或询问养护问题</small>
+              </span>
+            </button>
           </div>
         </div>
       </Sidebar>
@@ -286,19 +341,16 @@ export const Layout: React.FC<LayoutProps> = ({
   );
 };
 
-// Blank Layout (无导航栏的布局)
 export const BlankLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   return <div className={styles.blankLayout}>{children}</div>;
 };
 
-// TabBar Layout (带标签栏的布局)
 export const TabBarLayout: React.FC = () => {
   return <Layout showHeader={false} showFooter={true} />;
 };
 
-// 搜索栏组件
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -325,21 +377,28 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <div className={styles.searchInput}>
         <Search className={styles.searchIcon} />
         <input
-          type="text"
+          type="search"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           className={styles.searchInputField}
-          onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+          onKeyDown={(event) => event.key === "Enter" && handleSearch()}
+          aria-label={placeholder}
         />
         {value && (
-          <div className={styles.clearIcon} onClick={() => onChange("")}>
-            ✕
-          </div>
+          <button
+            type="button"
+            className={styles.clearIcon}
+            onClick={() => onChange("")}
+            aria-label="清空搜索"
+          >
+            <Close />
+          </button>
         )}
       </div>
       {onSearch && (
         <button
+          type="button"
           className={styles.searchButton}
           onClick={handleSearch}
           disabled={!value.trim()}

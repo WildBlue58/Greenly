@@ -15,7 +15,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/plant/detail': '植物详情 - 小养',
   
   // 养护管理
-  '/care': '养护管理 - 小养',
+  '/care': '养护计划 - 小养',
   '/care/add': '添加养护任务 - 小养',
   '/care/edit': '编辑养护任务 - 小养',
   '/care/record': '养护记录 - 小养',
@@ -31,7 +31,7 @@ const PAGE_TITLES: Record<string, string> = {
   
   // 用户中心
   '/user': '个人中心 - 小养',
-  '/user/profile': '个人资料 - 小养',
+  '/user/profile': '个人中心 - 小养',
   '/user/settings': '应用设置 - 小养',
   '/user/login': '用户登录 - 小养',
   '/user/register': '用户注册 - 小养',

@@ -24,7 +24,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
   className = "",
   onChange,
 }) => {
-  const { updateProfile } = useStore() as any;
+  const { updateProfile } = useStore();
   const [uploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [showPreview, setShowPreview] = useState(false);
@@ -115,10 +115,13 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
 
   return (
     <>
-      <div
+      <button
+        type="button"
         className={`${styles.avatarUpload} ${className}`}
         style={avatarStyle}
         onClick={handleClick}
+        aria-label={src ? "更换头像" : "上传头像"}
+        disabled={uploading}
       >
         {src ? (
           <>
@@ -141,7 +144,7 @@ const AvatarUpload: React.FC<AvatarUploadProps> = ({
             <div className={styles.loadingSpinner}></div>
           </div>
         )}
-      </div>
+      </button>
 
       <input
         ref={fileInputRef}

@@ -1,12 +1,101 @@
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --ink: #18392d;
+  --ink-soft: #315345;
+  --moss: #3f7258;
+  --lime: #c8e06a;
+  --clay: #c96e4b;
+  --clay-deep: #8f452b;
+  --parchment: #f4efe3;
+  --paper: #fffdf8;
+  --paper-muted: #f7f2e7;
+  --paper-strong: #efe7d7;
+  --line: rgba(24, 57, 45, 0.13);
+  --line-strong: rgba(24, 57, 45, 0.26);
+  --danger: #a94a35;
+  --danger-soft: #f7e1d8;
+  --warning: #9c6320;
+  --warning-soft: #f8ead2;
+  --success: #2f684e;
+  --success-soft: #e4efd4;
+  --shadow-soft: 0 18px 44px rgba(24, 57, 45, 0.09);
+  --shadow-lift: 0 14px 30px rgba(24, 57, 45, 0.12);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Noto Serif SC", "Songti SC", serif;
+  --sans: "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --page-width: 1180px;
+  --transition-fast: 160ms ease;
+  --transition-base: 220ms ease;
 
+  /* React Vant theme — pixel based to match the real 16px root */
+  --rv-primary-color: #18392d;
+  --rv-success-color: #3f7258;
+  --rv-warning-color: #c96e4b;
+  --rv-danger-color: #a94a35;
+  --rv-info-color: #3f7258;
+  --rv-background-color: #f4efe3;
+  --rv-background-color-light: #fffdf8;
+  --rv-text-color: #18392d;
+  --rv-text-color-2: #315345;
+  --rv-text-color-3: #5e6f65;
+  --rv-border-color: rgba(24, 57, 45, 0.14);
+  --rv-active-color: #efe7d7;
+  --rv-button-primary-background-color: #18392d;
+  --rv-button-primary-border-color: #18392d;
+  --rv-button-primary-text-color: #fffdf8;
+  --rv-button-default-background-color: #fffdf8;
+  --rv-button-default-border-color: rgba(24, 57, 45, 0.16);
+  --rv-button-default-text-color: #18392d;
+  --rv-button-danger-background-color: #a94a35;
+  --rv-button-danger-border-color: #a94a35;
+  --rv-button-height: 44px;
+  --rv-button-font-size: 14px;
+  --rv-button-border-radius: 999px;
+  --rv-field-input-text-color: #18392d;
+  --rv-field-placeholder-text-color: #76877d;
+  --rv-field-border-color: rgba(24, 57, 45, 0.13);
+  --rv-field-focus-border-color: #18392d;
+  --rv-field-error-border-color: #a94a35;
+  --rv-field-error-text-color: #a94a35;
+  --rv-cell-background-color: transparent;
+  --rv-cell-border-color: rgba(24, 57, 45, 0.1);
+  --rv-cell-text-color: #18392d;
+  --rv-cell-label-text-color: #315345;
+  --rv-cell-value-text-color: #18392d;
+  --rv-dialog-background-color: #fffdf8;
+  --rv-dialog-border-radius: 20px;
+  --rv-dialog-title-text-color: #18392d;
+  --rv-dialog-message-text-color: #315345;
+  --rv-popup-background-color: #fffdf8;
+  --rv-toast-background-color: rgba(24, 57, 45, 0.92);
+  --rv-toast-text-color: #fffdf8;
+  --rv-toast-border-radius: 12px;
+  --rv-notice-bar-background-color: #f8ead2;
+  --rv-notice-bar-text-color: #7a4b17;
+  --rv-notice-bar-border-color: rgba(156, 99, 32, 0.2);
+  --rv-checkbox-background-color: #fffdf8;
+  --rv-checkbox-border-color: rgba(24, 57, 45, 0.24);
+  --rv-checkbox-active-background-color: #18392d;
+  --rv-checkbox-active-border-color: #18392d;
+  --rv-checkbox-icon-color: #fffdf8;
+  --rv-radio-background-color: #fffdf8;
+  --rv-radio-border-color: rgba(24, 57, 45, 0.24);
+  --rv-radio-active-background-color: #18392d;
+  --rv-radio-active-border-color: #18392d;
+  --rv-picker-background-color: #fffdf8;
+  --rv-picker-toolbar-title-color: #18392d;
+  --rv-picker-confirm-color: #18392d;
+  --rv-picker-cancel-color: #5e6f65;
+  --rv-pull-refresh-text-color: #315345;
+  --rv-pull-refresh-loading-color: #18392d;
+  --rv-empty-text-color: #5e6f65;
+
+  font-family: var(--sans);
   color-scheme: light;
-  color: #333333;
-  background-color: #f5f5f5;
-
+  color: var(--ink);
+  background: var(--parchment);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,78 +103,16 @@
 }
 
 html {
-  font-size: 37.5px; /* 基础字体大小，配合 lib-flexible 使用 */
-}
-
-a {
-  font-weight: 500;
-  color: #4caf50;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #388e3c;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  font-size: 15px;
-}
-
-h1 {
-  font-size: 0.85rem;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 0.43rem;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #4caf50;
-  color: white;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  background-color: #388e3c;
-  border-color: #4caf50;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-button:focus-visible,
-a:focus-visible {
-  outline-offset: 3px;
-}
-
-:root {
-  --ink: #18392d;
-  --ink-soft: #315345;
-  --moss: #3f7258;
-  --lime: #c8e06a;
-  --clay: #c96e4b;
-  --parchment: #f4efe3;
-  --paper: #fffdf8;
-  --rv-primary-color: #18392d;
-  --rv-tab-active-text-color: #18392d;
-  --rv-button-primary-background-color: #18392d;
-  --rv-button-primary-border-color: #18392d;
-  font-family: "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei",
-    sans-serif;
-  color-scheme: light;
-  color: var(--ink);
-  background: var(--parchment);
-}
-
-html {
   font-size: 16px !important;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgba(24, 57, 45, 0.3) transparent;
+  scrollbar-width: thin;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -97,8 +124,6 @@ body {
     var(--parchment);
   color: var(--ink);
   line-height: 1.5;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -106,20 +131,21 @@ input,
 textarea,
 select {
   font: inherit;
+  color: inherit;
 }
 
 button {
-  background: transparent;
-  color: inherit;
-  border: 0;
+  cursor: pointer;
 }
 
-button:hover {
-  background: transparent;
+button:disabled {
+  cursor: not-allowed;
 }
 
 a {
   color: var(--moss);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 ::selection {
@@ -127,10 +153,87 @@ a {
   color: var(--ink);
 }
 
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(24, 57, 45, 0.28);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 57, 45, 0.45);
+  background-clip: padding-box;
+}
+
+input,
+textarea {
+  caret-color: var(--ink);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 3px;
+}
+
 .rv-navbar,
 .rv-tabbar,
-.rv-button--primary {
-  font-family: inherit;
+.rv-button--primary,
+.rv-field,
+.rv-picker,
+.rv-popup {
+  font-family: var(--sans);
+}
+
+.rv-popup {
+  border-radius: 22px 22px 0 0;
+}
+
+.rv-picker__toolbar {
+  border-bottom: 1px solid var(--line);
+}
+
+.rv-picker__confirm {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.rv-picker__cancel {
+  color: var(--ink-soft);
+}
+
+.rv-dialog {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.rv-dialog__header {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.rv-dialog__confirm,
+.rv-dialog__cancel {
+  font-weight: 700;
+}
+
+.rv-uploader__preview,
+.rv-uploader__upload {
+  border-radius: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { FlowerO } from "@react-vant/icons";
 import styles from "./PlantImage.module.css";
 
 interface PlantImageProps {
@@ -64,6 +65,7 @@ const PlantImage: React.FC<PlantImageProps> = ({
       <img
         src={src || defaultImage}
         alt={alt}
+        loading="lazy"
         onLoad={handleLoad}
         onError={handleError}
         className={styles.plantImage}
@@ -75,7 +77,7 @@ const PlantImage: React.FC<PlantImageProps> = ({
       )}
       {hasError && (
         <div className={styles.errorIndicator}>
-          <span className={styles.errorIcon}>🌱</span>
+          <FlowerO className={styles.errorIcon} />
           <span className={styles.errorText}>图片加载失败</span>
         </div>
       )}
