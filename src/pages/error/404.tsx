@@ -1,62 +1,57 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "react-vant";
 import { ArrowLeft, HomeO } from "@react-vant/icons";
-import styles from "./404.module.css";
 import { useTitle } from "../../hooks";
+import ui from "../../components/common/ui.module.css";
+import styles from "./404.module.css";
 
 const Error404: React.FC = () => {
   useTitle();
   const navigate = useNavigate();
 
-  const handleGoHome = () => {
-    navigate("/");
-  };
-
-  const handleGoBack = () => {
-    navigate(-1);
-  };
-
   return (
-    <div className={styles.error404}>
-      <div className={styles.errorContent}>
-        <div className={styles.errorIcon}>🌱</div>
-        <h1 className={styles.errorTitle}>404</h1>
-        <h2 className={styles.errorSubtitle}>页面不见了</h2>
+    <main className={styles.error404}>
+      <section className={styles.errorCard}>
+        <div className={styles.brand} aria-hidden="true">
+          <span className={styles.brandMark}>G</span>
+          <span className={styles.brandName}>GREENLY 小养</span>
+        </div>
+
+        <p className={styles.errorCode}>404</p>
+        <h1 className={styles.errorTitle}>页面不见了</h1>
         <p className={styles.errorDesc}>
-          看起来您要找的页面已经搬家了，或者被植物们藏起来了 🌿
+          看起来你要找的页面已经搬家，或者被植物们藏起来了。可以先回到首页，继续看看你的植物。
         </p>
 
         <div className={styles.errorActions}>
-          <Button
-            type="primary"
-            size="large"
-            icon={<HomeO />}
-            onClick={handleGoHome}
-            className={styles.homeButton}
+          <button
+            type="button"
+            className={ui.btnPrimary}
+            onClick={() => navigate("/")}
           >
+            <HomeO />
             回到首页
-          </Button>
-          <Button
-            size="large"
-            icon={<ArrowLeft />}
-            onClick={handleGoBack}
-            className={styles.backButton}
+          </button>
+          <button
+            type="button"
+            className={ui.btnSecondary}
+            onClick={() => navigate(-1)}
           >
+            <ArrowLeft />
             返回上页
-          </Button>
+          </button>
         </div>
 
         <div className={styles.errorTips}>
-          <h3 className={styles.tipsTitle}>小贴士</h3>
-          <ul className={styles.tipsList}>
-            <li>检查网址是否正确</li>
-            <li>尝试刷新页面</li>
+          <h2>可以试试这些方式</h2>
+          <ul>
+            <li>检查网址是否拼写正确</li>
+            <li>刷新页面，或者从底部导航重新进入</li>
             <li>回到首页重新开始</li>
           </ul>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 
