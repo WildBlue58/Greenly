@@ -10,19 +10,26 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![Zustand](https://img.shields.io/badge/Zustand-5-f2b84b?style=for-the-badge)](https://zustand.docs.pmnd.rs/)
+[![在线体验](https://img.shields.io/badge/在线体验-Vercel-18392D?style=for-the-badge&logo=vercel&logoColor=white)](https://greenly-olive.vercel.app/)
 
 </div>
 
 ---
 
-## 预览
+## 在线演示
+
+打开 **[greenly-olive.vercel.app](https://greenly-olive.vercel.app/)** 即可直接体验：
+
+1. 首页查看植物健康概览与今日养护；
+2. 进入「我的植物」查看档案与浇水周期；
+3. 点击「添加植物」或「问问小养」进入对应工作流。
 
 <p align="center">
-  <img src="./docs/preview/greenly-desktop.png" alt="Greenly 小养桌面端首页" width="920" />
+  <a href="https://greenly-olive.vercel.app/"><img src="./docs/preview/greenly-desktop.png" alt="Greenly 小养桌面端首页" width="920" /></a>
 </p>
 
 <p align="center">
-  <img src="./docs/preview/greenly-mobile.png" alt="Greenly 小养移动端首页" width="260" />
+  <a href="https://greenly-olive.vercel.app/"><img src="./docs/preview/greenly-mobile.png" alt="Greenly 小养移动端首页" width="260" /></a>
 </p>
 
 ## 这次 UI/UX 改造
