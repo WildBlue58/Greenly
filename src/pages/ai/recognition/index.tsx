@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Button, Card, Field, Loading, Image } from "react-vant";
-import { PhotoO, Arrow, Delete, ArrowLeft } from "@react-vant/icons";
+import { Arrow, ArrowLeft, Delete, InfoO, PhotoO } from "@react-vant/icons";
 import { useNavigate } from "react-router-dom";
 import { streamPlantCareChat } from "../../../utils/llm";
-import styles from "./recognition.module.css";
 import { useTitle } from "../../../hooks";
+import { PlantGlyph } from "../../../components/common/PlantGlyph";
+import ui from "../../../components/common/ui.module.css";
+import styles from "./recognition.module.css";
 
 interface Message {
   id: string;
@@ -22,15 +23,21 @@ interface RecognitionResult {
   description: string;
 }
 
+const formatTime = (date: Date) =>
+  date.toLocaleTimeString("zh-CN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 const PlantRecognition: React.FC = () => {
   useTitle();
   const navigate = useNavigate();
 
-  // 状态管理
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>("");
   const [recognitionResult, setRecognitionResult] =
     useState<RecognitionResult | null>(null);
+  const [rawResultText, setRawResultText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isRecognizing, setIsRecognizing] = useState(false);
@@ -40,61 +47,63 @@ const PlantRecognition: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // 检查API配置
-  const checkAPIConfig = () => {
-    const kimiKey = import.meta.env.VITE_KIMI_API_KEY;
-    return !!kimiKey;
-  };
-
-  const hasAPIKey = checkAPIConfig();
-
-  // 滚动到底部
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const hasAPIKey = Boolean(import.meta.env.VITE_KIMI_API_KEY);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, streamingText]);
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, [messages, streamingText, isChatting, recognitionResult]);
 
-  // 植物识别提示词
   const recognitionPrompt = `请分析这张植物图片，识别植物种类并提供养护建议。请返回JSON格式数据：
 {
   "plantName": "植物中文名称",
-  "scientificName": "植物学名", 
+  "scientificName": "植物学名",
   "confidence": 0.95,
   "description": "植物详细描述",
   "careAdvice": "详细的养护建议，包括浇水、光照、温度、施肥等方面"
 }`;
 
-  // 处理图片上传
+  const resetRecognition = () => {
+    setRecognitionResult(null);
+    setRawResultText("");
+    setMessages([]);
+    setStreamingText("");
+  };
+
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // 检查文件类型
     if (!file.type.startsWith("image/")) {
       alert("请选择图片文件");
       return;
     }
 
-    // 检查文件大小 (10MB)
     if (file.size > 10 * 1024 * 1024) {
       alert("图片大小不能超过10MB");
       return;
     }
 
     setImageFile(file);
+    resetRecognition();
 
-    // 创建预览
     const reader = new FileReader();
     reader.onload = (e) => {
-      setImagePreview(e.target?.result as string);
+      setImagePreview((e.target?.result as string) || "");
     };
     reader.readAsDataURL(file);
   };
 
-  // 执行植物识别
+  const readFileAsDataUrl = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve((e.target?.result as string) || "");
+      reader.onerror = () => reject(new Error("读取图片失败，请重试"));
+      reader.readAsDataURL(file);
+    });
+
   const recognizePlant = async () => {
     if (!imageFile || !hasAPIKey) {
       alert("请先上传图片并确保API密钥已配置");
@@ -102,198 +111,141 @@ const PlantRecognition: React.FC = () => {
     }
 
     setIsRecognizing(true);
-    setRecognitionResult(null);
+    resetRecognition();
 
     try {
-      // 将图片转换为base64
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const imageBase64 = e.target?.result as string;
-
-        try {
-          // 调用KIMI视觉API
-          const kimiApiKey = import.meta.env.VITE_KIMI_API_KEY;
-          const response = await fetch(
-            "https://api.moonshot.cn/v1/chat/completions",
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${kimiApiKey}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                model: "moonshot-v1-8k-vision-preview",
-                messages: [
+      const imageBase64 = await readFileAsDataUrl(imageFile);
+      const kimiApiKey = import.meta.env.VITE_KIMI_API_KEY;
+      const response = await fetch(
+        "https://api.moonshot.cn/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${kimiApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "moonshot-v1-8k-vision-preview",
+            messages: [
+              {
+                role: "user",
+                content: [
                   {
-                    role: "user",
-                    content: [
-                      {
-                        type: "image_url",
-                        image_url: {
-                          url: imageBase64,
-                        },
-                      },
-                      {
-                        type: "text",
-                        text: recognitionPrompt,
-                      },
-                    ],
+                    type: "image_url",
+                    image_url: {
+                      url: imageBase64,
+                    },
+                  },
+                  {
+                    type: "text",
+                    text: recognitionPrompt,
                   },
                 ],
-              }),
-            }
-          );
-
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error?.message || "识别失败");
-          }
-
-          const resultText = data.choices[0].message.content;
-
-          try {
-            // 尝试解析JSON结果
-            const result = JSON.parse(resultText);
-            setRecognitionResult(result);
-
-            // 添加格式化的识别结果到消息列表
-            const formattedContent = `🌿 **植物识别成功！**
-
-📋 **基本信息**
-• 植物名称：${result.plantName}
-• 学名：${result.scientificName}
-• 识别置信度：${(result.confidence * 100).toFixed(1)}%
-
-📖 **植物描述**
-${result.description}
-
-🌱 **专业养护建议**
-${result.careAdvice}`;
-
-            const recognitionMessage: Message = {
-              id: Date.now().toString(),
-              content: formattedContent,
-              role: "assistant",
-              timestamp: new Date(),
-              type: "recognition",
-            };
-
-            setMessages([recognitionMessage]);
-            alert("识别成功！");
-          } catch (parseError) {
-            // 如果JSON解析失败，格式化原始文本
-            const formattedContent = `🌿 **植物识别结果**
-
-${resultText}
-
-💡 **小贴士**
-您可以继续问我关于这种植物的任何养护问题哦！`;
-
-            const recognitionMessage: Message = {
-              id: Date.now().toString(),
-              content: formattedContent,
-              role: "assistant",
-              timestamp: new Date(),
-              type: "recognition",
-            };
-
-            setMessages([recognitionMessage]);
-            alert("识别完成！");
-          }
-        } catch (error) {
-          console.error("植物识别失败:", error);
-          alert(error instanceof Error ? error.message : "识别失败，请重试");
+              },
+            ],
+          }),
         }
-      };
+      );
 
-      reader.readAsDataURL(imageFile);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error?.message || "识别失败");
+      }
+
+      const resultText = data.choices?.[0]?.message?.content || "";
+      if (!resultText) {
+        throw new Error("没有获取到识别结果，请重试");
+      }
+
+      let parsed: RecognitionResult | null = null;
+      try {
+        const fenced = resultText.match(/```(?:json)?\s*([\s\S]*?)```/);
+        const jsonText = (fenced ? fenced[1] : resultText).trim();
+        const candidate = JSON.parse(jsonText);
+        if (candidate && typeof candidate.plantName === "string") {
+          parsed = candidate as RecognitionResult;
+        }
+      } catch {
+        parsed = null;
+      }
+
+      if (parsed) {
+        setRecognitionResult(parsed);
+        alert("识别成功！");
+      } else {
+        setRawResultText(resultText);
+        alert("识别完成！");
+      }
     } catch (error) {
       console.error("植物识别失败:", error);
-      alert("识别失败，请重试");
+      alert(error instanceof Error ? error.message : "识别失败，请重试");
     } finally {
       setIsRecognizing(false);
     }
   };
 
-  // 发送聊天消息
   const handleSendMessage = async () => {
     if (!inputValue.trim() || isChatting || !hasAPIKey) return;
 
+    const currentInput = inputValue.trim();
     const userMessage: Message = {
       id: Date.now().toString(),
-      content: inputValue,
+      content: currentInput,
       role: "user",
       timestamp: new Date(),
       type: "text",
     };
 
+    const chatHistory = messages.map((msg) => ({
+      role: msg.role,
+      content: msg.content,
+    }));
+
     setMessages((prev) => [...prev, userMessage]);
-    const currentInput = inputValue;
     setInputValue("");
     setIsChatting(true);
     setStreamingText("");
 
+    let contextMessage = currentInput;
+    if (recognitionResult) {
+      contextMessage = `基于之前识别的植物：${recognitionResult.plantName}（${recognitionResult.scientificName}），用户问：${currentInput}`;
+    } else if (rawResultText) {
+      contextMessage = `基于之前的植物识别结果：${rawResultText}，用户问：${currentInput}`;
+    }
+
     try {
-      // 构建聊天历史
-      const chatHistory = messages.map((msg) => ({
-        role: msg.role,
-        content: msg.content,
-      }));
-
-      // 添加植物识别上下文
-      let contextMessage = currentInput;
-      if (recognitionResult) {
-        contextMessage = `基于之前识别的植物：${recognitionResult.plantName}（${recognitionResult.scientificName}），用户问：${currentInput}`;
-      }
-
-      // 创建助手消息占位符
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        content: "",
-        role: "assistant",
-        timestamp: new Date(),
-        type: "text",
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
-
-      // 使用流式聊天
+      let accumulated = "";
       const response = await streamPlantCareChat(
         contextMessage,
         (chunk: string) => {
-          // 实时更新流式文本
-          setStreamingText((prev) => prev + chunk);
+          accumulated += chunk;
+          setStreamingText(accumulated);
         },
         chatHistory,
         "kimi"
       );
 
       if (response.code === 0 && response.data) {
-        // 更新最终消息内容
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantMessage.id
-              ? { ...msg, content: response.data!.content }
-              : msg
-          )
-        );
-        setStreamingText("");
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content: response.data.content || accumulated,
+          role: "assistant",
+          timestamp: new Date(),
+          type: "text",
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
       } else {
-        // 如果流式输出失败，显示错误消息
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantMessage.id
-              ? {
-                  ...msg,
-                  content:
-                    response.msg ||
-                    "抱歉，我现在无法回答您的问题。请检查API配置后重试。",
-                }
-              : msg
-          )
-        );
-        setStreamingText("");
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          content:
+            response.msg ||
+            "抱歉，我现在无法回答您的问题。请检查 API 配置后重试。",
+          role: "assistant",
+          timestamp: new Date(),
+          type: "text",
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
       }
     } catch (error) {
       console.error("聊天发送失败:", error);
@@ -307,286 +259,307 @@ ${resultText}
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsChatting(false);
+      setStreamingText("");
     }
   };
 
-  // 键盘事件处理
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
-  // 清除图片
   const clearImage = () => {
     setImageFile(null);
     setImagePreview("");
-    setRecognitionResult(null);
-    setMessages([]);
-    setStreamingText("");
+    resetRecognition();
+    setInputValue("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
-  // 格式化时间
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString("zh-CN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  const hasResult = Boolean(recognitionResult || rawResultText);
+  const confidencePercent = recognitionResult
+    ? Math.min(100, Math.max(0, Math.round(recognitionResult.confidence * 100)))
+    : 0;
 
   return (
-    <div className={styles.recognitionPage}>
-      {/* 头部 */}
-      <div className={styles.header}>
-        <Button
-          size="small"
-          icon={<ArrowLeft />}
-          onClick={() => navigate("/ai")}
-          className={styles.backButton}
-        >
-          返回
-        </Button>
-        <div className={styles.headerContent}>
-          <div className={styles.headerIcon}>🔍</div>
-          <div className={styles.headerText}>
-            <h1 className={styles.title}>植物识别</h1>
-            <p className={styles.subtitle}>
-              拍照识别植物种类，获取专业养护建议
-            </p>
-          </div>
+    <div className={`${ui.page} ${styles.page}`}>
+      <div className={ui.pageHead}>
+        <div className={ui.pageHeadCopy}>
+          <button
+            type="button"
+            className={ui.backLink}
+            onClick={() => navigate("/ai")}
+          >
+            <ArrowLeft />
+            返回 AI 助手
+          </button>
+          <h1 className={ui.title}>植物识别</h1>
+          <p className={ui.subtitle}>
+            上传一张清晰的照片，让小养帮你认识它，并给出接下来的养护建议。
+          </p>
         </div>
       </div>
 
-      {/* API配置提示 */}
       {!hasAPIKey && (
-        <div className={styles.configWarning}>
-          <Card className={styles.warningCard}>
-            <div className={styles.warningContent}>
-              <div className={styles.warningIcon}>⚠️</div>
-              <div className={styles.warningText}>
-                <h3>需要配置KIMI API密钥</h3>
-                <p>
-                  请在项目根目录创建 <code>.env.local</code> 文件并添加：
-                </p>
-                <div className={styles.codeBlock}>
-                  <pre>VITE_KIMI_API_KEY=sk-your-kimi-key</pre>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
+        <section className={styles.configPanel}>
+          <span className={styles.configIcon}>
+            <InfoO />
+          </span>
+          <div className={styles.configBody}>
+            <h2 className={styles.configTitle}>需要配置 KIMI 密钥</h2>
+            <p className={styles.configText}>
+              植物识别使用 Kimi 视觉模型。在项目根目录创建{" "}
+              <code>.env.local</code>，添加下面的变量后重启开发服务：
+            </p>
+            <pre className={styles.codeBlock}>
+              VITE_KIMI_API_KEY=sk-your-kimi-key
+            </pre>
+          </div>
+        </section>
       )}
 
-      {/* 图片上传区域 */}
-      <div className={styles.uploadSection}>
-        <Card className={styles.uploadCard}>
-          {!imagePreview ? (
-            <div
-              className={styles.uploadArea}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <div className={styles.uploadIcon}>
-                <PhotoO />
-              </div>
-              <div className={styles.uploadText}>
-                <h3>上传植物照片</h3>
-                <p>点击选择照片或拖拽图片到此处</p>
-                <p className={styles.uploadHint}>
-                  支持 JPG、PNG 格式，文件大小不超过 10MB
+      <section className={`${ui.panel} ${styles.uploadPanel}`}>
+        {!imagePreview ? (
+          <label className={styles.uploadZone} htmlFor="plant-photo-input">
+            <span className={styles.uploadIcon}>
+              <PhotoO />
+            </span>
+            <h2>上传植物照片</h2>
+            <p>选择一张光线清晰、叶片完整的照片，识别会更准确。</p>
+            <span className={styles.uploadHint}>
+              支持 JPG、PNG、WebP，文件大小不超过 10MB
+            </span>
+            <span className={styles.uploadCta}>选择照片</span>
+            <input
+              id="plant-photo-input"
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className={ui.srOnly}
+            />
+          </label>
+        ) : (
+          <div className={styles.previewGrid}>
+            <div className={styles.previewFrame}>
+              <img src={imagePreview} alt="待识别的植物照片" />
+            </div>
+            <div className={styles.previewActions}>
+              <div>
+                <h2 className={styles.previewTitle}>准备识别</h2>
+                <p className={styles.previewMeta}>
+                  {imageFile?.name || "已选择照片"}
+                  {imageFile
+                    ? ` · ${(imageFile.size / 1024 / 1024).toFixed(2)} MB`
+                    : ""}
                 </p>
               </div>
-            </div>
-          ) : (
-            <div className={styles.imagePreview}>
-              <div className={styles.imageContainer}>
-                <Image
-                  src={imagePreview}
-                  alt="植物照片"
-                  fit="cover"
-                  width="100%"
-                  height="200"
-                  radius="8"
-                />
-                <Button
-                  size="small"
-                  type="danger"
-                  icon={<Delete />}
-                  className={styles.deleteButton}
-                  onClick={clearImage}
-                >
-                  重新选择
-                </Button>
-              </div>
-
-              <div className={styles.recognizeActions}>
-                <Button
-                  type="primary"
-                  size="large"
-                  block
-                  loading={isRecognizing}
-                  disabled={!hasAPIKey}
+              <div className={styles.actionRow}>
+                <button
+                  type="button"
+                  className={ui.btnPrimary}
                   onClick={recognizePlant}
-                  className={styles.recognizeButton}
+                  disabled={!hasAPIKey || isRecognizing}
                 >
                   {isRecognizing ? "识别中..." : "开始识别"}
-                </Button>
+                  <Arrow />
+                </button>
+                <label className={styles.secondaryUpload}>
+                  <PhotoO />
+                  重新选择照片
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className={ui.srOnly}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={ui.btnGhost}
+                  onClick={clearImage}
+                >
+                  <Delete />
+                  移除照片
+                </button>
               </div>
+              {!hasAPIKey && (
+                <p className={styles.helperText}>
+                  配置 Kimi 密钥后即可开始识别。
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {recognitionResult && (
+        <section className={`${ui.panel} ${styles.resultPanel}`}>
+          <div className={styles.resultHead}>
+            <div>
+              <span className={`${ui.pill} ${ui.pillHealthy}`}>识别完成</span>
+              <h2 className={styles.resultName}>
+                {recognitionResult.plantName}
+              </h2>
+              <p className={styles.resultScientific}>
+                {recognitionResult.scientificName}
+              </p>
+            </div>
+            <div className={styles.confidenceBlock}>
+              <span className={styles.confidenceLabel}>识别置信度</span>
+              <strong className={styles.confidenceValue}>
+                {confidencePercent}%
+              </strong>
+              <div
+                className={styles.confidenceTrack}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={confidencePercent}
+                aria-label="识别置信度"
+              >
+                <span
+                  className={styles.confidenceFill}
+                  style={{ width: `${confidencePercent}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {recognitionResult.description && (
+            <div className={styles.resultBlock}>
+              <h3>植物描述</h3>
+              <p>{recognitionResult.description}</p>
             </div>
           )}
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            style={{ display: "none" }}
-          />
-        </Card>
-      </div>
-
-      {/* 识别结果和聊天区域 */}
-      {messages.length > 0 && (
-        <div className={styles.chatSection}>
-          <Card className={styles.chatCard}>
-            <div className={styles.chatHeader}>
-              <h3>识别结果与养护咨询</h3>
+          {recognitionResult.careAdvice && (
+            <div className={`${styles.resultBlock} ${styles.adviceBlock}`}>
+              <h3>
+                <PlantGlyph name="leaf" size={17} />
+                养护建议
+              </h3>
+              <p>{recognitionResult.careAdvice}</p>
             </div>
+          )}
+        </section>
+      )}
 
-            <div className={styles.messagesContainer}>
-              <div className={styles.messagesList}>
-                {messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`${styles.messageItem} ${
-                      message.role === "user"
-                        ? styles.userMessage
-                        : styles.assistantMessage
-                    }`}
-                  >
-                    <div className={styles.messageContent}>
-                      <div
-                        className={`${styles.messageText} ${
-                          message.type === "recognition"
-                            ? styles.recognitionText
-                            : ""
-                        }`}
-                      >
-                        {message.type === "recognition" ? (
-                          <div className={styles.recognitionContent}>
-                            {/* 解析和格式化识别结果 */}
-                            {message.content.split("\n").map((line, index) => {
-                              if (
-                                line.startsWith("🌿") ||
-                                line.startsWith("📋") ||
-                                line.startsWith("📖") ||
-                                line.startsWith("🌱") ||
-                                line.startsWith("💡")
-                              ) {
-                                return (
-                                  <div
-                                    key={index}
-                                    className={styles.sectionTitle}
-                                  >
-                                    {line.replace(/\*\*/g, "")}
-                                  </div>
-                                );
-                              } else if (line.startsWith("•")) {
-                                return (
-                                  <div key={index} className={styles.listItem}>
-                                    {line.replace("•", "").trim()}
-                                  </div>
-                                );
-                              } else if (line.trim()) {
-                                return (
-                                  <div
-                                    key={index}
-                                    className={styles.contentLine}
-                                  >
-                                    {line}
-                                  </div>
-                                );
-                              }
-                              return (
-                                <div
-                                  key={index}
-                                  className={styles.spacer}
-                                ></div>
-                              );
-                            })}
-                            <div className={styles.recognitionBadge}>
-                              <span>🔍 植物识别结果</span>
-                            </div>
-                          </div>
-                        ) : (
-                          message.content
-                        )}
-                      </div>
-                      <div className={styles.messageTime}>
-                        {formatTime(message.timestamp)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+      {rawResultText && (
+        <section className={`${ui.panel} ${styles.resultPanel}`}>
+          <div className={styles.resultHead}>
+            <div>
+              <span className={`${ui.pill} ${ui.pillHealthy}`}>识别完成</span>
+              <h2 className={styles.resultName}>识别结果</h2>
+            </div>
+          </div>
+          <p className={styles.rawText}>{rawResultText}</p>
+        </section>
+      )}
 
-                {/* 流式输出显示 */}
-                {streamingText && (
-                  <div
-                    className={`${styles.messageItem} ${styles.assistantMessage}`}
-                  >
-                    <div className={styles.messageContent}>
-                      <div className={styles.messageText}>
-                        {streamingText}
-                        <span className={styles.cursor}>|</span>
-                      </div>
-                    </div>
-                  </div>
+      {(hasResult || messages.length > 0 || isChatting) && (
+        <section className={`${ui.panel} ${styles.chatPanel}`}>
+          <div className={styles.chatHead}>
+            <div>
+              <h2 className={ui.panelTitle}>继续问问小养</h2>
+              <p className={ui.panelSub}>
+                围绕这株植物的浇水、光照或施肥问题继续追问。
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.messagesArea}>
+            {messages.length === 0 &&
+              !isChatting &&
+              !streamingText && (
+                <p className={styles.chatEmpty}>
+                  已经认识这株植物了，可以继续问我关于它的养护问题。
+                </p>
+              )}
+
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={`${styles.messageRow} ${
+                  message.role === "user"
+                    ? styles.userMessage
+                    : styles.assistantMessage
+                }`}
+              >
+                {message.role === "assistant" && (
+                  <span className={styles.messageAvatar}>
+                    <PlantGlyph name="sparkle" size={15} />
+                  </span>
                 )}
-
-                {isChatting && !streamingText && (
-                  <div
-                    className={`${styles.messageItem} ${styles.assistantMessage}`}
-                  >
-                    <div className={styles.messageContent}>
-                      <div className={styles.loadingMessage}>
-                        <Loading size="small" color="#4CAF50">
-                          正在思考...
-                        </Loading>
-                      </div>
-                    </div>
+                <div className={styles.messageBubble}>
+                  <div className={styles.messageText}>{message.content}</div>
+                  <div className={styles.messageTime}>
+                    {formatTime(message.timestamp)}
                   </div>
-                )}
-
-                <div ref={messagesEndRef} />
+                </div>
               </div>
-            </div>
+            ))}
 
-            {/* 输入区域 */}
-            <div className={styles.inputSection}>
-              <div className={styles.inputContainer}>
-                <Field
-                  value={inputValue}
-                  onChange={setInputValue}
-                  placeholder="有任何养护问题都可以问我..."
-                  className={styles.messageInput}
-                  onKeyPress={handleKeyPress}
-                />
-                <Button
-                  type="primary"
-                  size="small"
-                  icon={<Arrow />}
-                  className={styles.sendButton}
-                  onClick={handleSendMessage}
-                  disabled={!inputValue.trim() || isChatting || !hasAPIKey}
-                  loading={isChatting}
-                />
+            {streamingText && (
+              <div
+                className={`${styles.messageRow} ${styles.assistantMessage}`}
+              >
+                <span className={styles.messageAvatar}>
+                  <PlantGlyph name="sparkle" size={15} />
+                </span>
+                <div className={styles.messageBubble}>
+                  <div className={styles.messageText}>{streamingText}</div>
+                </div>
               </div>
-            </div>
-          </Card>
-        </div>
+            )}
+
+            {isChatting && !streamingText && (
+              <div
+                className={`${styles.messageRow} ${styles.assistantMessage}`}
+              >
+                <span className={styles.messageAvatar}>
+                  <PlantGlyph name="sparkle" size={15} />
+                </span>
+                <div className={styles.messageBubble}>
+                  <div className={styles.thinkingText}>正在思考...</div>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          <form
+            className={styles.composer}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSendMessage();
+            }}
+          >
+            <label htmlFor="recognition-chat-input" className={ui.srOnly}>
+              输入你的养护问题
+            </label>
+            <textarea
+              id="recognition-chat-input"
+              rows={1}
+              value={inputValue}
+              onChange={(event) => setInputValue(event.target.value)}
+              placeholder="有任何养护问题都可以问我..."
+              className={styles.chatInput}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  void handleSendMessage();
+                }
+              }}
+            />
+            <button
+              type="submit"
+              className={styles.sendButton}
+              aria-label="发送问题"
+              disabled={!inputValue.trim() || isChatting || !hasAPIKey}
+            >
+              <Arrow />
+            </button>
+          </form>
+        </section>
       )}
     </div>
   );
