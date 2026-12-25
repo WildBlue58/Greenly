@@ -1,28 +1,23 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, Button, Progress } from "react-vant";
 import {
-  FlowerO,
-  ServiceO,
-  ChatO,
-  Plus,
   Arrow,
-  FireO,
-  StarO,
-  ClockO,
+  ChatO,
+  FlowerO,
+  Plus,
+  ServiceO,
+  Success,
 } from "@react-vant/icons";
 import { useStore } from "../../store";
 import { useCare, useTitle } from "../../hooks";
 import type { Plant } from "../../store/types";
-import { AvatarUpload } from "../../components/common";
-import styles from "./home.module.css";
+import styles from "./home.redesign.module.css";
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
   const { plants, fetchPlants, user } = useStore() as any;
   const { todayTasks, careStats, fetchCareTasks } = useCare();
 
-  // 设置页面标题
   useTitle();
 
   const [stats, setStats] = useState({
@@ -38,240 +33,260 @@ const Home: React.FC = () => {
   }, [fetchPlants, fetchCareTasks]);
 
   useEffect(() => {
-    // 使用真实数据更新统计
     setStats({
       totalPlants: plants.length,
-      healthyPlants: plants.filter((p: Plant) => p.status === "healthy").length,
-      needsCare: plants.filter((p: Plant) => p.status === "needs_care").length,
+      healthyPlants: plants.filter((plant: Plant) => plant.status === "healthy")
+        .length,
+      needsCare: plants.filter((plant: Plant) => plant.status === "needs_care")
+        .length,
       todayTasks: todayTasks.length,
     });
   }, [plants, todayTasks]);
+
+  const recentPlants = useMemo(() => plants.slice(0, 3), [plants]);
+  const featuredPlant = recentPlants[0];
+  const userName = user?.name || "植物爱好者";
+  const careMessage =
+    stats.needsCare > 0
+      ? `今天有 ${stats.needsCare} 株植物需要你多看一眼。`
+      : "今天植物状态都很稳定，继续保持。";
 
   const quickActions = [
     {
       icon: Plus,
       title: "添加植物",
-      desc: "记录新的植物",
-      color: "#4CAF50",
+      desc: "为新伙伴建立养护档案",
+      tone: "lime",
       onClick: () => navigate("/plant/add"),
     },
     {
       icon: ServiceO,
       title: "养护计划",
-      desc: "查看养护安排",
-      color: "#8BC34A",
+      desc: "安排浇水、光照与施肥",
+      tone: "moss",
       onClick: () => navigate("/care"),
     },
     {
       icon: ChatO,
-      title: "AI助手",
-      desc: "智能养护咨询",
-      color: "#2196F3",
+      title: "问问小养",
+      desc: "诊断叶片、虫害和生长状态",
+      tone: "clay",
       onClick: () => navigate("/ai/chat"),
     },
   ];
 
-  const recentPlants = plants.slice(0, 3);
-
   return (
-    <div className={styles.home}>
-      {/* 欢迎区域 */}
-      <div className={styles.welcome}>
-        <div className={styles.welcomeContent}>
-          <h1 className={styles.greeting}>
-            你好，{user?.name || "植物爱好者"}！
+    <div className={styles.page}>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <h1 className={styles.headline}>
+            让每一片叶子，
+            <br />
+            <em>都有自己的节奏。</em>
           </h1>
-          <p className={styles.subtitle}>今天也要好好照顾你的植物哦 🌱</p>
-        </div>
-        <div className={styles.avatar}>
-          {user?.avatar ? (
-            <AvatarUpload
-              src={user.avatar}
-              alt={user.name || "用户头像"}
-              size={60}
-            />
-          ) : (
-            <FlowerO />
-          )}
-        </div>
-      </div>
-
-      {/* 统计卡片 */}
-      <div className={styles.statsGrid}>
-        <Card className={styles.statCard}>
-          <div className={styles.statContent}>
-            <div className={styles.statIcon}>
-              <FlowerO />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{stats.totalPlants}</div>
-              <div className={styles.statLabel}>总植物数</div>
-            </div>
-          </div>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <div className={styles.statContent}>
-            <div className={styles.statIcon}>
-              <StarO />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{stats.healthyPlants}</div>
-              <div className={styles.statLabel}>健康植物</div>
-            </div>
-          </div>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <div className={styles.statContent}>
-            <div className={styles.statIcon}>
-              <FireO />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{stats.needsCare}</div>
-              <div className={styles.statLabel}>需要养护</div>
-            </div>
-          </div>
-        </Card>
-
-        <Card className={styles.statCard}>
-          <div className={styles.statContent}>
-            <div className={styles.statIcon}>
-              <ClockO />
-            </div>
-            <div className={styles.statInfo}>
-              <div className={styles.statNumber}>{stats.todayTasks}</div>
-              <div className={styles.statLabel}>今日任务</div>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* 快速操作 */}
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>快速操作</h2>
-        <div className={styles.quickActions}>
-          {quickActions.map((action, index) => (
-            <Card
-              key={index}
-              className={styles.actionCard}
-              onClick={action.onClick}
+          <p className={styles.heroText}>
+            你好，{userName}。{careMessage}
+          </p>
+          <div className={styles.heroActions}>
+            <button
+              className={styles.primaryAction}
+              type="button"
+              onClick={() => navigate("/plant/add")}
             >
-              <div className={styles.actionContent}>
-                <div
-                  className={styles.actionIcon}
-                  style={{ backgroundColor: action.color }}
-                >
-                  <action.icon />
-                </div>
-                <div className={styles.actionInfo}>
-                  <div className={styles.actionTitle}>{action.title}</div>
-                  <div className={styles.actionDesc}>{action.desc}</div>
-                </div>
-                <Arrow className={styles.actionArrow} />
-              </div>
-            </Card>
-          ))}
-        </div>
-      </div>
-
-      {/* 最近植物 */}
-      <div className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>我的植物</h2>
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => navigate("/plant/list")}
-          >
-            查看全部
-          </Button>
-        </div>
-
-        {recentPlants.length > 0 ? (
-          <div className={styles.plantsList}>
-            {recentPlants.map((plant: Plant) => (
-              <Card key={plant.id} className={styles.plantCard}>
-                <div className={styles.plantContent}>
-                  <div className={styles.plantImage}>
-                    <img src={plant.image} alt={plant.name} />
-                  </div>
-                  <div className={styles.plantInfo}>
-                    <h3 className={styles.plantName}>{plant.name}</h3>
-                    <p className={styles.plantSpecies}>{plant.species}</p>
-                    <div className={styles.plantStatus}>
-                      <span
-                        className={`${styles.status} ${styles[plant.status]}`}
-                      >
-                        {plant.status === "healthy" ? "健康" : "需要养护"}
-                      </span>
-                    </div>
-                  </div>
-                  <Button
-                    size="small"
-                    onClick={() => navigate(`/plant/detail/${plant.id}`)}
-                  >
-                    详情
-                  </Button>
-                </div>
-              </Card>
-            ))}
+              <Plus />
+              添加植物
+            </button>
+            <button
+              className={styles.secondaryAction}
+              type="button"
+              onClick={() => navigate("/care")}
+            >
+              查看养护计划
+              <Arrow />
+            </button>
           </div>
-        ) : (
-          <Card className={styles.emptyCard}>
-            <div className={styles.emptyContent}>
-              <FlowerO />
-              <p className={styles.emptyText}>还没有添加植物</p>
-              <Button type="primary" onClick={() => navigate("/plant/add")}>
-                添加第一个植物
-              </Button>
-            </div>
-          </Card>
-        )}
-      </div>
+        </div>
 
-      {/* 今日养护进度 */}
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>今日养护进度</h2>
-        <Card className={styles.progressCard}>
-          <div className={styles.progressContent}>
-            {todayTasks.length > 0 ? (
-              <>
-                <div className={styles.progressInfo}>
-                  <span className={styles.progressLabel}>
-                    已完成 {careStats.completedCount}/{todayTasks.length} 项任务
-                  </span>
-                  <span className={styles.progressPercent}>
-                    {Math.round(careStats.completionRate)}%
-                  </span>
-                </div>
-                <Progress
-                  percentage={Math.round(careStats.completionRate)}
-                  color="#4CAF50"
-                  strokeWidth={8}
-                />
-                <div className={styles.taskList}>
-                  {todayTasks.map((task: any) => (
-                    <div
-                      key={task.id}
-                      className={`${styles.taskItem} ${
-                        task.completed ? styles.completed : ""
-                      }`}
-                    >
-                      {task.completed ? <StarO /> : <ClockO />}
-                      <span>{task.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
+        <div className={styles.specimen}>
+          <div className={styles.specimenFrame}>
+            {featuredPlant?.image ? (
+              <img src={featuredPlant.image} alt={featuredPlant.name} />
             ) : (
-              <div className={styles.emptyTasks}>
-                <ClockO />
-                <span>今日暂无养护任务</span>
-              </div>
+              <FlowerO className={styles.specimenFallback} />
             )}
           </div>
-        </Card>
+          <div className={styles.specimenCard}>
+            <div>
+              <span className={styles.specimenLabel}>今日焦点</span>
+              <strong>{featuredPlant?.name || "第一株植物"}</strong>
+            </div>
+            <span className={styles.healthPill}>
+              {featuredPlant?.status === "needs_care" ? "需要养护" : "状态良好"}
+            </span>
+          </div>
+          <div className={styles.specimenFoot}>
+            <span>{stats.totalPlants} 株植物</span>
+            <span>{stats.healthyPlants} 株健康</span>
+            <span>{stats.todayTasks} 项今日任务</span>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.healthStrip} aria-label="植物概览">
+        <div className={styles.healthItem}>
+          <span>植物档案</span>
+          <strong>{stats.totalPlants}</strong>
+        </div>
+        <div className={styles.healthItem}>
+          <span>健康状态</span>
+          <strong>{stats.healthyPlants}</strong>
+        </div>
+        <div className={styles.healthItem}>
+          <span>需要关注</span>
+          <strong>{stats.needsCare}</strong>
+        </div>
+        <div className={styles.healthItem}>
+          <span>今日任务</span>
+          <strong>{stats.todayTasks}</strong>
+        </div>
+      </section>
+
+      <div className={styles.contentGrid}>
+        <section className={styles.plantsSection}>
+          <div className={styles.sectionHead}>
+            <h2>我的植物</h2>
+            <button
+              className={styles.textButton}
+              type="button"
+              onClick={() => navigate("/plant/list")}
+            >
+              查看全部
+              <Arrow />
+            </button>
+          </div>
+
+          {recentPlants.length > 0 ? (
+            <ul className={styles.plantGrid}>
+              {recentPlants.map((plant: Plant) => (
+                <li className={styles.plantCard} key={plant.id}>
+                  <div className={styles.plantImage}>
+                    <img src={plant.image} alt={plant.name} />
+                    <span
+                      className={
+                        plant.status === "healthy"
+                          ? styles.statusHealthy
+                          : styles.statusAttention
+                      }
+                    >
+                      {plant.status === "healthy" ? "健康" : "需养护"}
+                    </span>
+                  </div>
+                  <div className={styles.plantBody}>
+                    <div>
+                      <h3>{plant.name}</h3>
+                      <p>
+                        {plant.species || "观叶植物"}
+                        {plant.location ? ` · ${plant.location}` : ""}
+                      </p>
+                      {plant.wateringFrequency ? (
+                        <p className={styles.plantCareMeta}>
+                          每 {plant.wateringFrequency} 天浇水
+                        </p>
+                      ) : null}
+                    </div>
+                    <button
+                      className={styles.circleButton}
+                      type="button"
+                      aria-label={`查看${plant.name}详情`}
+                      onClick={() => navigate(`/plant/detail/${plant.id}`)}
+                    >
+                      <Arrow />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={styles.emptyState}>
+              <FlowerO />
+              <h3>还没有植物档案</h3>
+              <p>从第一株植物开始，记录它的光照、浇水和生长变化。</p>
+              <button
+                className={styles.primaryAction}
+                type="button"
+                onClick={() => navigate("/plant/add")}
+              >
+                添加第一株植物
+              </button>
+            </div>
+          )}
+        </section>
+
+        <aside className={styles.sideColumn}>
+          <section className={styles.actionPanel}>
+            <div className={styles.compactHead}>
+              <h2>接下来做什么</h2>
+            </div>
+            <ul className={styles.actionList}>
+              {quickActions.map((action, index) => (
+                <li key={index}>
+                  <button
+                    className={styles.actionRow}
+                    type="button"
+                    onClick={action.onClick}
+                  >
+                    <span
+                      className={`${styles.actionIcon} ${styles[action.tone]}`}
+                    >
+                      <action.icon />
+                    </span>
+                    <span className={styles.actionCopy}>
+                      <strong>{action.title}</strong>
+                      <small>{action.desc}</small>
+                    </span>
+                    <Arrow className={styles.actionArrow} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={styles.carePanel}>
+            <div className={styles.compactHead}>
+              <h2>今日养护</h2>
+              <span className={styles.taskCount}>
+                {todayTasks.length > 0
+                  ? `${careStats?.completedCount ?? 0}/${todayTasks.length}`
+                  : "0/0"}
+              </span>
+            </div>
+            {todayTasks.length > 0 ? (
+              <ul className={styles.taskList}>
+                {todayTasks.map((task: any) => (
+                  <li
+                    key={task.id}
+                    className={`${styles.taskRow} ${
+                      task.completed ? styles.taskDone : ""
+                    }`}
+                  >
+                    <span className={styles.taskCheck}>
+                      {task.completed ? <Success /> : null}
+                    </span>
+                    <span>{task.title}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={styles.careEmpty}>
+                <div className={styles.carePhoto}>
+                  <img src="/plants/succulent.jpg" alt="" />
+                </div>
+                <strong>今天没有紧急任务</strong>
+                <p>给叶片擦擦灰，或者检查一下盆土湿度，都是很好的日常照顾。</p>
+              </div>
+            )}
+          </section>
+        </aside>
       </div>
     </div>
   );

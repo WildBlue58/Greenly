@@ -1,0 +1,841 @@
+.page {
+  --ink: #18392d;
+  --ink-soft: #315345;
+  --moss: #3f7258;
+  --lime: #c8e06a;
+  --parchment: #f4efe3;
+  --paper: #fffdf8;
+  --clay: #c96e4b;
+  --line: rgba(24, 57, 45, 0.13);
+  color: var(--ink);
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 20px 0 72px;
+}
+
+.hero {
+  position: relative;
+  min-height: 430px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  gap: 32px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 30px 30px 90px 30px;
+  background:
+    radial-gradient(circle at 76% 28%, rgba(200, 224, 106, 0.34), transparent 32%),
+    linear-gradient(135deg, #fffdf8 0%, #f2ecde 100%);
+  box-shadow: 0 26px 70px rgba(24, 57, 45, 0.1);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(24, 57, 45, 0.16) 0.7px, transparent 0.7px);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(90deg, transparent, #000 62%);
+  opacity: 0.36;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  padding: 54px 24px 50px 56px;
+}
+
+.kicker,
+.sectionEyebrow {
+  color: var(--moss);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 28px;
+}
+
+.kickerDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clay);
+  box-shadow: 0 0 0 5px rgba(201, 110, 75, 0.12);
+}
+
+.headline {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Noto Serif SC", serif;
+  font-size: clamp(2.5rem, 5vw, 4.8rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.headline em {
+  color: var(--moss);
+  font-weight: 500;
+}
+
+.heroText {
+  max-width: 520px;
+  margin: 24px 0 30px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primaryAction,
+.secondaryAction {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryAction {
+  background: var(--ink);
+  color: #fffdf8;
+  box-shadow: 0 12px 28px rgba(24, 57, 45, 0.22);
+}
+
+.primaryAction:hover {
+  background: #245644;
+  transform: translateY(-1px);
+}
+
+.secondaryAction,
+.textButton,
+.circleButton {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.secondaryAction svg,
+.textButton svg,
+.circleButton svg {
+  font-size: 14px;
+}
+
+.specimen {
+  position: relative;
+  z-index: 1;
+  min-height: 430px;
+  padding: 34px 34px 28px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.specimenFrame {
+  position: absolute;
+  top: 34px;
+  right: 44px;
+  width: min(265px, 76%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 10px solid rgba(255, 253, 248, 0.76);
+  border-radius: 50% 50% 44% 56% / 46% 56% 44% 54%;
+  background: linear-gradient(145deg, #dfe9c8, #9cbb83);
+  box-shadow: 0 22px 44px rgba(24, 57, 45, 0.2);
+}
+
+.specimenFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.specimenFallback {
+  width: 100%;
+  height: 100%;
+  padding: 28%;
+  color: var(--moss);
+}
+
+.specimenCard {
+  position: relative;
+  width: min(270px, 88%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px 16px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 12px 30px rgba(24, 57, 45, 0.12);
+}
+
+.specimenCard span,
+.specimenCard strong {
+  display: block;
+}
+
+.specimenLabel {
+  margin-bottom: 3px;
+  color: var(--moss);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.specimenCard strong {
+  font-family: "Iowan Old Style", "Noto Serif SC", serif;
+  font-size: 18px;
+}
+
+.healthPill,
+.statusHealthy,
+.statusAttention {
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.healthPill {
+  padding: 6px 10px;
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.specimenFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-left: 16px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.healthStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.healthItem {
+  padding: 17px 20px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  border-right: 1px solid var(--line);
+}
+
+.healthItem:last-child {
+  border-right: 0;
+}
+
+.healthItem span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.healthItem strong {
+  font-family: "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 24px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(310px, 0.8fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.sectionHead,
+.compactHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.sectionHead > div,
+.compactHead > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sectionIndex {
+  color: var(--clay);
+  font-family: "Iowan Old Style", serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.sectionEyebrow {
+  margin: 0 0 4px;
+}
+
+.sectionHead h2,
+.compactHead h2 {
+  margin: 0;
+  font-family: "Iowan Old Style", "Noto Serif SC", serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.plantGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plantCard {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.plantCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(24, 57, 45, 0.1);
+}
+
+.plantCard:first-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+
+.plantCard:last-child:nth-child(2) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
+.plantImage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  min-height: 150px;
+  overflow: hidden;
+  background: #dfe8d0;
+}
+
+.plantImage img {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  display: block;
+  object-fit: cover;
+}
+
+.plantCard:first-child .plantImage,
+.plantCard:first-child .plantImage img {
+  aspect-ratio: 16 / 10;
+  min-height: 260px;
+}
+
+.plantCard:last-child:nth-child(2) .plantImage,
+.plantCard:last-child:nth-child(2) .plantImage img {
+  min-height: 220px;
+}
+
+.plantCard:last-child:nth-child(2) .plantBody {
+  padding: 28px;
+}
+
+.statusHealthy,
+.statusAttention {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 9px;
+}
+
+.statusHealthy {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.statusAttention {
+  background: #ffe2d4;
+  color: #7e351d;
+}
+
+.plantBody {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+}
+
+.plantCard:first-child .plantBody {
+  padding: 30px;
+}
+
+.plantBody h3 {
+  margin: 0 0 6px;
+  font-family: "Iowan Old Style", "Noto Serif SC", serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.plantCard:first-child h3 {
+  font-size: 30px;
+}
+
+.plantBody p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.plantBody .plantCareMeta {
+  margin-top: 2px;
+  color: var(--moss);
+  font-size: 11px;
+  font-weight: 700;
+}
+.circleButton {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.actionPanel,
+.carePanel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  padding: 22px;
+}
+
+.actionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.actionRow:hover {
+  border-color: var(--line);
+  background: #f7f2e7;
+}
+
+.actionIcon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 18px;
+}
+
+.lime {
+  background: var(--lime);
+}
+
+.moss {
+  background: #d9e7de;
+  color: var(--moss);
+}
+
+.clay {
+  background: #f5d7c9;
+  color: #9a4a2f;
+}
+
+.actionCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.actionCopy strong,
+.actionCopy small {
+  display: block;
+}
+
+.actionCopy strong {
+  font-size: 14px;
+}
+
+.actionCopy small {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.actionArrow {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.taskCount {
+  min-width: 40px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f2eadb;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taskRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.taskRow:last-child {
+  border-bottom: 0;
+}
+
+.taskCheck {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.taskCheck svg {
+  width: 12px;
+  height: 12px;
+}
+
+.taskDone {
+  color: #7d9188;
+  text-decoration: line-through;
+}
+
+.taskDone .taskCheck {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.careEmpty {
+  padding: 10px 0 4px;
+}
+
+.carePhoto {
+  height: 112px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #dfe8d0;
+}
+
+.carePhoto img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 58%;
+}
+
+.careIllustration {
+  height: 94px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f1e8d5, #e4ecd4);
+}
+
+.careIllustration span {
+  width: 26px;
+  height: 46px;
+  display: block;
+  border-radius: 100% 0 100% 0;
+  background: var(--moss);
+  transform-origin: bottom;
+}
+
+.careIllustration span:nth-child(1) {
+  height: 34px;
+  transform: rotate(-26deg);
+  background: #7ba58a;
+}
+
+.careIllustration span:nth-child(2) {
+  height: 62px;
+  transform: rotate(4deg);
+}
+
+.careIllustration span:nth-child(3) {
+  height: 40px;
+  transform: rotate(28deg);
+  background: var(--lime);
+}
+
+.careEmpty strong {
+  display: block;
+  font-size: 14px;
+}
+
+.careEmpty p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.emptyState {
+  padding: 42px 24px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.emptyState > svg {
+  margin: 0 auto 12px;
+  font-size: 34px;
+  color: var(--moss);
+}
+
+.emptyState h3 {
+  margin: 0;
+  font-family: "Iowan Old Style", serif;
+  font-size: 22px;
+}
+
+.emptyState p {
+  margin: 8px auto 18px;
+  max-width: 360px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.page button:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .heroCopy {
+    padding: 42px 34px 8px;
+  }
+
+  .specimen {
+    min-height: 330px;
+    padding: 0 26px 26px;
+  }
+
+  .specimenFrame {
+    top: 0;
+    right: 34px;
+    width: 190px;
+  }
+
+  .specimenCard {
+    margin-left: 0;
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    width: min(100% - 22px, 600px);
+    padding-top: 10px;
+  }
+
+  .hero {
+    min-height: 0;
+    border-radius: 24px 24px 56px 24px;
+  }
+
+  .heroCopy {
+    padding: 30px 22px 4px;
+  }
+
+  .kicker {
+    margin-bottom: 18px;
+  }
+
+  .headline {
+    font-size: clamp(2.15rem, 11vw, 3.2rem);
+  }
+
+  .heroText {
+    margin: 18px 0 22px;
+    font-size: 14px;
+  }
+
+  .specimen {
+    min-height: 300px;
+    padding: 8px 18px 18px;
+  }
+
+  .specimenFrame {
+    top: 0;
+    right: 18px;
+    width: 160px;
+  }
+
+  .specimenCard {
+    width: calc(100% - 84px);
+    max-width: 238px;
+  }
+
+  .specimenFoot {
+    margin-left: 0;
+  }
+
+  .healthStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .healthItem {
+    padding: 14px 16px;
+  }
+
+  .healthItem:nth-child(2) {
+    border-right: 0;
+  }
+
+  .healthItem:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .healthItem strong {
+    font-size: 21px;
+  }
+
+  .contentGrid {
+    margin-top: 28px;
+    gap: 16px;
+  }
+
+  .plantGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .plantCard:first-child {
+    display: block;
+  }
+
+  .plantCard:last-child:nth-child(2) {
+    display: block;
+  }
+
+  .plantCard:first-child .plantBody {
+    padding: 18px;
+  }
+
+  .plantCard:first-child h3 {
+    font-size: 22px;
+  }
+
+  .plantCard:first-child .plantImage,
+  .plantCard:first-child .plantImage img {
+    min-height: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plantCard,
+  .primaryAction {
+    transition: none;
+  }
+}

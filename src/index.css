@@ -30,6 +30,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  font-size: 15px;
 }
 
 h1 {
@@ -56,4 +57,89 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline-offset: 3px;
+}
+
+:root {
+  --ink: #18392d;
+  --ink-soft: #315345;
+  --moss: #3f7258;
+  --lime: #c8e06a;
+  --clay: #c96e4b;
+  --parchment: #f4efe3;
+  --paper: #fffdf8;
+  --rv-primary-color: #18392d;
+  --rv-tab-active-text-color: #18392d;
+  --rv-button-primary-background-color: #18392d;
+  --rv-button-primary-border-color: #18392d;
+  font-family: "Aptos", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--parchment);
+}
+
+html {
+  font-size: 16px !important;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(200, 224, 106, 0.18), transparent 28rem),
+    var(--parchment);
+  color: var(--ink);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+}
+
+button:hover {
+  background: transparent;
+}
+
+a {
+  color: var(--moss);
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.rv-navbar,
+.rv-tabbar,
+.rv-button--primary {
+  font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

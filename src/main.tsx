@@ -1,6 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "lib-flexible";
 import App from "./App.tsx";
 import "./index.css";
 
@@ -37,8 +36,7 @@ const initializeApp = () => {
         id: "1",
         name: "绿萝",
         species: "绿萝属",
-        image:
-          "https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?w=300&h=300&fit=crop",
+        image: "/plants/pothos.jpg",
         status: "healthy",
         health: "good",
         location: "客厅",
@@ -57,8 +55,7 @@ const initializeApp = () => {
         id: "2",
         name: "多肉植物",
         species: "景天科",
-        image:
-          "https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?w=300&h=300&fit=crop",
+        image: "/plants/succulent.jpg",
         status: "needs_care",
         health: "warning",
         location: "阳台",

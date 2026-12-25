@@ -229,6 +229,245 @@
   transform: none;
 }
 
+.redesignHeader {
+  position: relative;
+  z-index: 1000;
+  width: min(1180px, calc(100% - 32px));
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 16px auto 0;
+  padding: 0 8px;
+}
+
+.skipLink {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #18392d;
+  color: #fffdf8;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+  outline: 3px solid #c8e06a;
+  outline-offset: 2px;
+}
+
+.brandCluster,
+.wordmark,
+.wordmarkCopy,
+.redesignHeaderRight {
+  display: flex;
+  align-items: center;
+}
+
+.brandCluster {
+  gap: 10px;
+}
+
+.wordmark {
+  gap: 11px;
+  color: #18392d;
+}
+
+.wordmarkMark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px 12px 12px 3px;
+  background: #18392d;
+  color: #c8e06a;
+  font-family: "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.wordmarkCopy {
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+}
+
+.wordmarkCopy small {
+  color: #3f7258;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+}
+
+.wordmarkCopy strong {
+  margin-top: 3px;
+  font-family: "Iowan Old Style", "Noto Serif SC", serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.backButton {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(24, 57, 45, 0.14);
+  border-radius: 50%;
+  background: #fffdf8;
+  color: #18392d;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.backButton svg {
+  width: 17px;
+  height: 17px;
+}
+
+.redesignHeaderRight {
+  gap: 8px;
+  color: #18392d;
+}
+
+.headerButton {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #fffdf8;
+  color: #18392d;
+  border: 1px solid rgba(24, 57, 45, 0.14);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.headerButton:hover {
+  border-color: rgba(24, 57, 45, 0.34);
+  background: #f1eadb;
+}
+
+.redesignNav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 1200;
+  width: min(620px, calc(100% - 24px));
+  transform: translateX(-50%);
+  padding: 6px;
+  border: 1px solid rgba(24, 57, 45, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.88);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 18px 54px rgba(24, 57, 45, 0.16);
+}
+
+.navInner {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.navButton {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #315345;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.navButton svg {
+  font-size: 16px;
+}
+
+.navButton:hover {
+  background: #f1eadb;
+}
+
+.navButtonActive {
+  background: #18392d;
+  color: #fffdf8;
+}
+
+.navButtonActive::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c8e06a;
+}
+
+.navButtonActive:hover {
+  background: #18392d;
+}
+
+.layout {
+  background: #f4efe3;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.main {
+  padding: 0;
+  padding-bottom: 88px;
+  background: #f4efe3;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.redesignHeader button:focus-visible,
+.navButton:focus-visible {
+  outline: 3px solid #c96e4b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .redesignHeader {
+    width: calc(100% - 22px);
+    min-height: 60px;
+    margin-top: 8px;
+  }
+
+  .wordmarkMark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .wordmarkCopy strong {
+    font-size: 17px;
+  }
+
+  .redesignNav {
+    bottom: 10px;
+  }
+
+  .navButton {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  .main {
+    padding-bottom: 78px;
+  }
+}
+
 /* 动画 */
 @keyframes fadeIn {
   from {

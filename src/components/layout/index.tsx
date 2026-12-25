@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useMemo } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Tabbar, TabbarItem, NavBar } from "react-vant";
 import {
   HomeO,
   FlowerO,
@@ -9,6 +8,7 @@ import {
   UserO,
   Search,
   Plus,
+  ArrowLeft,
 } from "@react-vant/icons";
 import styles from "./layout.module.css";
 
@@ -39,16 +39,30 @@ export const Header: React.FC<HeaderProps> = ({
   }, [onBack, navigate]);
 
   return (
-    <NavBar
-      title={title}
-      leftArrow={showBack}
-      onClickLeft={showBack ? handleBack : undefined}
-      className={`${styles.header} ${className}`}
-      fixed
-      placeholder
-    >
-      {rightContent && <div className={styles.headerRight}>{rightContent}</div>}
-    </NavBar>
+    <header className={`${styles.redesignHeader} ${className}`}>
+      <div className={styles.brandCluster}>
+        {showBack && (
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={handleBack}
+            aria-label="返回"
+          >
+            <ArrowLeft />
+          </button>
+        )}
+        <div className={styles.wordmark}>
+          <span className={styles.wordmarkMark}>G</span>
+          <span className={styles.wordmarkCopy}>
+            <small>GREENLY</small>
+            <strong>{title}</strong>
+          </span>
+        </div>
+      </div>
+      {rightContent && (
+        <div className={styles.redesignHeaderRight}>{rightContent}</div>
+      )}
+    </header>
   );
 };
 
@@ -123,24 +137,30 @@ export const Navigation: React.FC<NavigationProps> = ({
   );
 
   return (
-    <Tabbar
-      value={active}
-      onChange={handleChange}
-      className={`${styles.navigation} ${className}`}
-      fixed
-      placeholder
+    <nav
+      className={`${styles.redesignNav} ${className}`}
+      aria-label="主导航"
     >
-      {tabs.map((tab) => (
-        <TabbarItem
-          key={tab.key}
-          name={tab.key}
-          icon={<tab.icon />}
-          className={styles.tabItem}
-        >
-          {tab.title}
-        </TabbarItem>
-      ))}
-    </Tabbar>
+      <div className={styles.navInner}>
+        {tabs.map((tab) => {
+          const isActive = active === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              className={`${styles.navButton} ${
+                isActive ? styles.navButtonActive : ""
+              }`}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => handleChange(tab.key)}
+            >
+              <tab.icon />
+              <span>{tab.title}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 };
 
@@ -189,6 +209,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className={`${styles.layout} ${className}`}>
+      <a className={styles.skipLink} href="#main-content">
+        跳到主要内容
+      </a>
       {/* Header */}
       {showHeader && (
         <Header
@@ -197,11 +220,14 @@ export const Layout: React.FC<LayoutProps> = ({
           onBack={headerProps.onBack}
           rightContent={
             <div className={styles.headerActions}>
-              <Search className={styles.headerIcon} />
-              <Plus
-                className={styles.headerIcon}
+              <button
+                type="button"
+                className={styles.headerButton}
+                aria-label="打开快捷操作"
                 onClick={handleSidebarToggle}
-              />
+              >
+                <Plus />
+              </button>
             </div>
           }
           {...headerProps}
@@ -209,7 +235,7 @@ export const Layout: React.FC<LayoutProps> = ({
       )}
 
       {/* Main Content */}
-      <main className={styles.main}>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
 
