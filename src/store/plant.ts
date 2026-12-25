@@ -1,12 +1,26 @@
 import type { Plant } from "./types";
 
+interface PlantStoreState {
+  plants: Plant[];
+  currentPlant: Plant | null;
+  plantsLoading: boolean;
+}
+
+type PlantStoreSet = (
+  partial:
+    | Partial<PlantStoreState>
+    | ((state: PlantStoreState) => Partial<PlantStoreState>)
+) => void;
+
+type PlantStoreGet = () => PlantStoreState;
+
 // 模拟植物数据
 const mockPlants: Plant[] = [
   {
     id: "1",
     name: "绿萝",
     species: "绿萝属",
-    image: "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=400&h=400&fit=crop",
+    image: "/plants/pothos.jpg",
     status: "healthy",
     health: "good",
     location: "客厅",
@@ -33,7 +47,7 @@ const mockPlants: Plant[] = [
     id: "2",
     name: "多肉植物",
     species: "景天科",
-    image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=400&h=400&fit=crop",
+    image: "/plants/succulent.jpg",
     status: "needs_care",
     health: "warning",
     location: "阳台",
@@ -86,7 +100,7 @@ const mockPlants: Plant[] = [
 ];
 
 // 植物状态管理
-export const plantStore = (set: any, get: any) => ({
+export const plantStore = (set: PlantStoreSet, get: PlantStoreGet) => ({
   plants: [] as Plant[],
   currentPlant: null as Plant | null,
   plantsLoading: false,
@@ -145,12 +159,19 @@ export const plantStore = (set: any, get: any) => ({
         wateringFrequency: plantData.wateringFrequency || 7,
         lastWatered: new Date().toISOString(),
         nextWatering: new Date(Date.now() + (plantData.wateringFrequency || 7) * 24 * 60 * 60 * 1000).toISOString(),
-        notes: plantData.notes || "",
+        notes: plantData.notes || plantData.description || "",
+        description: plantData.description || "",
+        careLevel: plantData.careLevel || "easy",
+        lightNeeds: plantData.lightNeeds || "medium",
+        waterNeeds: plantData.waterNeeds || "medium",
+        temperature: plantData.temperature || { min: 15, max: 30 },
+        humidity: plantData.humidity ?? 60,
+        careTips: plantData.careTips || [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
 
-      set((state: any) => {
+      set((state) => {
         const newPlants = [...state.plants, newPlant];
         localStorage.setItem("plants", JSON.stringify(newPlants));
         return { plants: newPlants };
@@ -166,7 +187,7 @@ export const plantStore = (set: any, get: any) => ({
   // 更新植物
   updatePlant: async (id: string, plantData: Partial<Plant>) => {
     try {
-      set((state: any) => {
+      set((state) => {
         const updatedPlants = state.plants.map((plant: Plant) =>
           plant.id === id ? { ...plant, ...plantData, updatedAt: new Date().toISOString() } : plant
         );
@@ -185,7 +206,7 @@ export const plantStore = (set: any, get: any) => ({
   // 删除植物
   deletePlant: async (id: string) => {
     try {
-      set((state: any) => {
+      set((state) => {
         const filteredPlants = state.plants.filter((plant: Plant) => plant.id !== id);
         localStorage.setItem("plants", JSON.stringify(filteredPlants));
         return {
@@ -224,7 +245,7 @@ export const plantStore = (set: any, get: any) => ({
   // 浇水
   waterPlant: async (id: string) => {
     try {
-      set((state: any) => {
+      set((state) => {
         const updatedPlants = state.plants.map((plant: Plant) => {
           if (plant.id === id) {
             const nextWatering = new Date(Date.now() + plant.wateringFrequency * 24 * 60 * 60 * 1000);
@@ -252,7 +273,7 @@ export const plantStore = (set: any, get: any) => ({
   // 更新植物健康状态
   updatePlantHealth: async (id: string, health: Plant["health"]) => {
     try {
-      set((state: any) => {
+      set((state) => {
         const updatedPlants = state.plants.map((plant: Plant) =>
           plant.id === id ? { ...plant, health, updatedAt: new Date().toISOString() } : plant
         );

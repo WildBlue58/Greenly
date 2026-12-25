@@ -1,0 +1,216 @@
+.form {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.75fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.mainColumn,
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel,
+.photoPanel {
+  padding: 22px;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.photoPreview {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #dfe8d0;
+}
+
+.photoPreview img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.photoEmpty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--moss);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.photoEmpty svg {
+  font-size: 28px;
+}
+
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.uploadButton {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.uploadButton:hover {
+  background: var(--paper-strong);
+}
+
+.uploadButton:focus-within {
+  outline: 3px solid var(--clay);
+  outline-offset: 3px;
+}
+
+.photoHint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.descriptionField {
+  margin-top: 16px;
+}
+
+.charCount {
+  align-self: flex-end;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tipsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tipRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tipField {
+  flex: 1;
+  min-width: 0;
+}
+
+.removeTip {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(169, 74, 53, 0.28);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 16px;
+}
+
+.removeTip:hover {
+  background: var(--danger-soft);
+}
+
+.addTip {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.submitBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.submitButton {
+  flex: 1;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .panel,
+  .photoPanel {
+    padding: 16px;
+  }
+
+  .photoGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .photoPreview {
+    max-width: 240px;
+  }
+
+  .gridTwo {
+    grid-template-columns: 1fr;
+  }
+
+  .submitBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .submitBar > * {
+    width: 100%;
+  }
+}
