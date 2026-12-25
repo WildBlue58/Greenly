@@ -1,7 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Arrow, ArrowLeft, Delete, InfoO, PhotoO } from "@react-vant/icons";
 import { useNavigate } from "react-router-dom";
-import { streamPlantCareChat } from "../../../utils/llm";
+import {
+  KIMI_VISION_MODEL,
+  streamPlantCareChat,
+} from "../../../utils/llm";
 import { useTitle } from "../../../hooks";
 import { PlantGlyph } from "../../../components/common/PlantGlyph";
 import ui from "../../../components/common/ui.module.css";
@@ -43,6 +46,7 @@ const PlantRecognition: React.FC = () => {
   const [isRecognizing, setIsRecognizing] = useState(false);
   const [isChatting, setIsChatting] = useState(false);
   const [streamingText, setStreamingText] = useState("");
+  const [recognitionError, setRecognitionError] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -68,6 +72,7 @@ const PlantRecognition: React.FC = () => {
   const resetRecognition = () => {
     setRecognitionResult(null);
     setRawResultText("");
+    setRecognitionError("");
     setMessages([]);
     setStreamingText("");
   };
@@ -125,7 +130,7 @@ const PlantRecognition: React.FC = () => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: "moonshot-v1-8k-vision-preview",
+            model: KIMI_VISION_MODEL,
             messages: [
               {
                 role: "user",
@@ -150,10 +155,31 @@ const PlantRecognition: React.FC = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error?.message || "识别失败");
+        throw new Error(
+          data.error?.message || `识别失败（${response.status}）`
+        );
       }
 
-      const resultText = data.choices?.[0]?.message?.content || "";
+      const rawContent = data.choices?.[0]?.message?.content;
+      const resultText =
+        typeof rawContent === "string"
+          ? rawContent
+          : Array.isArray(rawContent)
+          ? rawContent
+              .map((part: unknown) => {
+                if (typeof part === "string") return part;
+                if (
+                  part &&
+                  typeof part === "object" &&
+                  "text" in part &&
+                  typeof (part as { text?: unknown }).text === "string"
+                ) {
+                  return (part as { text: string }).text;
+                }
+                return "";
+              })
+              .join("")
+          : "";
       if (!resultText) {
         throw new Error("没有获取到识别结果，请重试");
       }
@@ -179,7 +205,9 @@ const PlantRecognition: React.FC = () => {
       }
     } catch (error) {
       console.error("植物识别失败:", error);
-      alert(error instanceof Error ? error.message : "识别失败，请重试");
+      const message = error instanceof Error ? error.message : "识别失败，请重试";
+      setRecognitionError(message);
+      alert(message);
     } finally {
       setIsRecognizing(false);
     }
@@ -311,6 +339,18 @@ const PlantRecognition: React.FC = () => {
             <pre className={styles.codeBlock}>
               VITE_KIMI_API_KEY=sk-your-kimi-key
             </pre>
+          </div>
+        </section>
+      )}
+
+      {recognitionError && (
+        <section className={styles.errorPanel} role="alert">
+          <span className={styles.errorIcon}>
+            <InfoO />
+          </span>
+          <div className={styles.errorBody}>
+            <h2 className={styles.errorTitle}>识别没有完成</h2>
+            <p className={styles.errorText}>{recognitionError}</p>
           </div>
         </section>
       )}

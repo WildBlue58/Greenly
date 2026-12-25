@@ -119,8 +119,8 @@ VITE_DEEPSEEK_API_KEY=sk-your-deepseek-key
 VITE_KIMI_API_KEY=sk-your-kimi-key
 ```
 
-- **DeepSeek**：用于养护对话；未配置时会尝试回退到 Kimi。
-- **Kimi**：用于养护对话与植物识别（视觉模型）。
+- **DeepSeek**：优先用于养护对话；密钥缺失或鉴权失败时会自动回退到 Kimi。
+- **Kimi**：用于养护对话与植物识别（视觉输入），当前使用 `kimi-k3`；请确保密钥账号拥有该模型权限，并留意账号的 RPM 限额。
 - 修改 `.env.local` 后需要重启开发服务。
 - 说明：Vite 的 `VITE_` 环境变量会进入前端产物，只适合个人本地演示；若要公开部署并保护密钥，应改为服务端代理。
 

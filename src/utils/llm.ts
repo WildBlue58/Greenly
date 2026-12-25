@@ -6,6 +6,11 @@
 const DEEPSEEK_CHAT_API_URL = "https://api.deepseek.com/chat/completions";
 const KIMI_CHAT_API_URL = "https://api.moonshot.cn/v1/chat/completions";
 
+export const KIMI_CHAT_MODEL = "kimi-k3";
+export const KIMI_VISION_MODEL = "kimi-k3";
+
+let deepSeekAuthFailed = false;
+
 export interface LLMMessage {
   role: "user" | "assistant" | "system";
   content: string;
@@ -53,7 +58,16 @@ export const chat = async (
     });
 
     if (!response.ok) {
-      throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+      let detail = "";
+      try {
+        const errorBody = await response.json();
+        detail = errorBody?.error?.message || errorBody?.message || "";
+      } catch {
+        detail = "";
+      }
+      throw new Error(
+        `API请求失败: ${response.status} ${detail || response.statusText}`
+      );
     }
 
     const data = await response.json();
@@ -152,7 +166,7 @@ export const streamChat = async (
                 fullContent += content;
                 onChunk(content);
               }
-            } catch (e) {
+            } catch {
               // 忽略解析错误，继续处理下一个chunk
             }
           }
@@ -207,7 +221,7 @@ export const kimiChat = async (messages: LLMMessage[]): Promise<LLMResponse> => 
       msg: "Kimi API密钥未配置。请在项目根目录创建.env.local文件并添加: VITE_KIMI_API_KEY=您的密钥"
     };
   }
-  return await chat(messages, KIMI_CHAT_API_URL, api_key, "moonshot-v1-auto");
+  return await chat(messages, KIMI_CHAT_API_URL, api_key, KIMI_CHAT_MODEL);
 };
 
 /**
@@ -220,15 +234,36 @@ export const chatWithModel = async (
   model: string,
   messages: LLMMessage[]
 ): Promise<LLMResponse> => {
-  switch (model.toLowerCase()) {
-    case "kimi":
-    case "moonshot":
-      return await kimiChat(messages);
-    case "deepseek":
-    case "deepseek-chat":
-    default:
-      return await deepSeekChat(messages);
+  const wantsKimi = ["kimi", "moonshot"].includes(model.toLowerCase());
+  const kimiKey = import.meta.env.VITE_KIMI_API_KEY;
+  const deepseekKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
+
+  if (wantsKimi) {
+    return await kimiChat(messages);
   }
+
+  if (deepseekKey && !deepSeekAuthFailed) {
+    const primary = await deepSeekChat(messages);
+    if (primary.code === 0) {
+      return primary;
+    }
+    if (/API请求失败: (401|403)/.test(primary.msg || "")) {
+      deepSeekAuthFailed = true;
+    }
+    if (kimiKey) {
+      const fallback = await kimiChat(messages);
+      if (fallback.code === 0) {
+        return fallback;
+      }
+    }
+    return primary;
+  }
+
+  if (kimiKey) {
+    return await kimiChat(messages);
+  }
+
+  return await deepSeekChat(messages);
 };
 
 /**
@@ -310,17 +345,76 @@ export const streamPlantCareChat = async (
     },
   ];
 
-  // 根据模型选择对应的API
-  let api_url = DEEPSEEK_CHAT_API_URL;
-  let api_key = import.meta.env.VITE_DEEPSEEK_API_KEY;
-  let model_name = "deepseek-chat";
+  const wantsKimi = ["kimi", "moonshot"].includes(model.toLowerCase());
+  const kimiKey = import.meta.env.VITE_KIMI_API_KEY;
+  const deepseekKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
 
-  if (model.toLowerCase() === "kimi" || model.toLowerCase() === "moonshot") {
-    api_url = KIMI_CHAT_API_URL;
-    api_key = import.meta.env.VITE_KIMI_API_KEY;
-    model_name = "moonshot-v1-auto";
+  if (wantsKimi) {
+    return await streamChat(
+      messages,
+      onChunk,
+      KIMI_CHAT_API_URL,
+      kimiKey,
+      KIMI_CHAT_MODEL
+    );
   }
 
-  return await streamChat(messages, onChunk, api_url, api_key, model_name);
+  if (!deepseekKey || deepSeekAuthFailed) {
+    if (kimiKey) {
+      return await streamChat(
+        messages,
+        onChunk,
+        KIMI_CHAT_API_URL,
+        kimiKey,
+        KIMI_CHAT_MODEL
+      );
+    }
+    return await streamChat(
+      messages,
+      onChunk,
+      DEEPSEEK_CHAT_API_URL,
+      deepseekKey,
+      "deepseek-chat"
+    );
+  }
+
+  let receivedContent = false;
+  const trackedOnChunk = (chunk: string) => {
+    if (chunk) {
+      receivedContent = true;
+    }
+    onChunk(chunk);
+  };
+
+  const primary = await streamChat(
+    messages,
+    trackedOnChunk,
+    DEEPSEEK_CHAT_API_URL,
+    deepseekKey,
+    "deepseek-chat"
+  );
+
+  if (primary.code === 0) {
+    return primary;
+  }
+
+  if (/API请求失败: (401|403)/.test(primary.msg || "")) {
+    deepSeekAuthFailed = true;
+  }
+
+  if (!receivedContent && kimiKey) {
+    const fallback = await streamChat(
+      messages,
+      onChunk,
+      KIMI_CHAT_API_URL,
+      kimiKey,
+      KIMI_CHAT_MODEL
+    );
+    if (fallback.code === 0) {
+      return fallback;
+    }
+  }
+
+  return primary;
 };
 
