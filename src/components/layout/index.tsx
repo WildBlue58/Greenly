@@ -2,6 +2,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -102,40 +103,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
   children,
   className = "",
 }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
-    if (!visible) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [visible, onClose]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (visible && !dialog.open) {
+      dialog.showModal();
+    } else if (!visible && dialog.open) {
+      dialog.close();
+    }
+  }, [visible]);
 
   return (
-    <>
-      {visible && (
-        <button
-          type="button"
-          className={styles.sidebarOverlay}
-          onClick={onClose}
-          aria-label="关闭快捷操作"
-        />
-      )}
-      <div
-        id="quick-actions-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="quick-actions-title"
-        aria-hidden={!visible}
-        className={`${styles.sidebar} ${
-          visible ? styles.visible : ""
-        } ${className}`}
-      >
-        {children}
-      </div>
-    </>
+    <dialog
+      ref={dialogRef}
+      id="quick-actions-panel"
+      aria-labelledby="quick-actions-title"
+      className={`${styles.sidebar} ${className}`}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) {
+          dialogRef.current?.close();
+        }
+      }}
+    >
+      {children}
+    </dialog>
   );
 };
 
@@ -290,6 +284,7 @@ export const Layout: React.FC<LayoutProps> = ({
               className={styles.sidebarClose}
               onClick={handleSidebarClose}
               aria-label="关闭快捷操作"
+              autoFocus
             >
               <Close />
             </button>

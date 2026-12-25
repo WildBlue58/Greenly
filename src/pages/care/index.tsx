@@ -1,4 +1,10 @@
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import React, {
+  useState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, ServiceO } from "@react-vant/icons";
 import { Toast } from "react-vant";
@@ -24,6 +30,11 @@ const CarePage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<CareTab>("plan");
   const [showAddForm, setShowAddForm] = useState(false);
+  const tabRefs = useRef<Record<CareTab, HTMLButtonElement | null>>({
+    plan: null,
+    completed: null,
+    records: null,
+  });
 
   const {
     careRecords,
@@ -248,6 +259,29 @@ const CarePage: React.FC = () => {
     { key: "records", label: "记录", count: records.length },
   ];
 
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      return;
+    }
+    event.preventDefault();
+    let nextIndex = index;
+    if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+    const nextTab = tabs[nextIndex];
+    setActiveTab(nextTab.key);
+    tabRefs.current[nextTab.key]?.focus();
+  };
+
   if (careLoading && careTasks.length === 0) {
     return (
       <div className={ui.page}>
@@ -309,20 +343,22 @@ const CarePage: React.FC = () => {
           role="tablist"
           aria-label="养护任务视图"
         >
-          {tabs.map((tab) => {
+          {tabs.map((tab, index) => {
             const isActive = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
+                ref={(element) => {
+                  tabRefs.current[tab.key] = element;
+                }}
                 type="button"
                 role="tab"
                 id={`care-tab-${tab.key}`}
                 aria-selected={isActive}
-                aria-controls="care-tabpanel"
-                className={`${styles.tabButton} ${
-                  isActive ? styles.tabButtonActive : ""
-                }`}
+                tabIndex={isActive ? 0 : -1}
+                className={styles.tabButton}
                 onClick={() => setActiveTab(tab.key)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
               >
                 {tab.label}
                 <span className={styles.tabCount}>{tab.count}</span>

@@ -24,6 +24,7 @@
 }
 
 .tabButton {
+  position: relative;
   min-height: 38px;
   display: inline-flex;
   align-items: center;
@@ -46,12 +47,23 @@
   color: var(--ink);
 }
 
-.tabButtonActive {
+.tabButton[aria-selected="true"] {
   background: var(--ink);
   color: var(--paper);
 }
 
-.tabButtonActive:hover {
+.tabButton[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 14px;
+  height: 0;
+  transform: translateX(-50%);
+  border-bottom: 2px solid var(--lime);
+}
+
+.tabButton[aria-selected="true"]:hover {
   background: var(--ink);
   color: var(--paper);
 }
@@ -69,7 +81,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tabButtonActive .tabCount {
+.tabButton[aria-selected="true"] .tabCount {
   background: rgba(255, 253, 248, 0.16);
 }
 
