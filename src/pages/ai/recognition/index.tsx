@@ -49,14 +49,16 @@ const PlantRecognition: React.FC = () => {
   const [recognitionError, setRecognitionError] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesAreaRef = useRef<HTMLDivElement>(null);
 
   const hasAPIKey = Boolean(import.meta.env.VITE_KIMI_API_KEY);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
+    const area = messagesAreaRef.current;
+    if (!area) return;
+    area.scrollTo({
+      top: area.scrollHeight,
       behavior: "smooth",
-      block: "end",
     });
   }, [messages, streamingText, isChatting, recognitionResult]);
 
@@ -505,7 +507,7 @@ const PlantRecognition: React.FC = () => {
             </div>
           </div>
 
-          <div className={styles.messagesArea}>
+          <div className={styles.messagesArea} ref={messagesAreaRef}>
             {messages.length === 0 &&
               !isChatting &&
               !streamingText && (
@@ -563,7 +565,6 @@ const PlantRecognition: React.FC = () => {
               </div>
             )}
 
-            <div ref={messagesEndRef} />
           </div>
 
           <form

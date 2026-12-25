@@ -60,7 +60,7 @@ const AIPage: React.FC = () => {
 
   const [inputValue, setInputValue] = useState("");
   const [chatMode, setChatMode] = useState<"welcome" | "chat">("welcome");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesAreaRef = useRef<HTMLDivElement>(null);
 
   const features = useMemo(
     () => [
@@ -101,9 +101,11 @@ const AIPage: React.FC = () => {
 
   useEffect(() => {
     if (chatMode === "chat") {
-      messagesEndRef.current?.scrollIntoView({
+      const area = messagesAreaRef.current;
+      if (!area) return;
+      area.scrollTo({
+        top: area.scrollHeight,
         behavior: "smooth",
-        block: "end",
       });
     }
   }, [chatMode, chatMessages.length, lastContent]);
@@ -292,7 +294,7 @@ const AIPage: React.FC = () => {
             </div>
           </div>
 
-          <div className={styles.messagesArea}>
+          <div className={styles.messagesArea} ref={messagesAreaRef}>
             <div className={styles.messagesList}>
               {visibleMessages.length === 0 && !aiLoading ? (
                 <div className={styles.emptyChat}>
@@ -361,7 +363,6 @@ const AIPage: React.FC = () => {
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
             </div>
           </div>
 

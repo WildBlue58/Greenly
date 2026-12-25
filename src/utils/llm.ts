@@ -11,6 +11,19 @@ export const KIMI_VISION_MODEL = "kimi-k3";
 
 let deepSeekAuthFailed = false;
 
+const PLANT_CARE_SYSTEM_PROMPT: LLMMessage = {
+  role: "system",
+  content: `你是一个专业、安静、务实的植物养护 AI 助手，名叫“小养”。你的任务是帮助用户解决植物养护相关问题。
+
+请遵循以下原则：
+1. 提供专业、准确的养护建议，信息不足时说明需要补充观察的内容
+2. 用简洁的中文短段落和短列表回答，不使用 Markdown 标题符号（#）、表格或加粗语法
+3. 不使用 emoji，保持克制的植物手账语气
+4. 涉及植物疾病或用药时，提醒用户结合实物观察，必要时咨询专业人士
+
+当前对话是关于植物养护的咨询。`,
+};
+
 export interface LLMMessage {
   role: "user" | "assistant" | "system";
   content: string;
@@ -278,24 +291,8 @@ export const plantCareChat = async (
   chatHistory: LLMMessage[] = [],
   model: string = "deepseek"
 ): Promise<LLMResponse> => {
-  // 为植物养护添加系统提示
-  const systemPrompt: LLMMessage = {
-    role: "system",
-    content: `你是一个专业的植物养护AI助手，名叫"小养"。你的任务是帮助用户解决植物养护相关问题。
-
-请遵循以下原则：
-1. 提供专业、准确的植物养护建议
-2. 回答要简洁明了，易于理解
-3. 如果涉及植物疾病诊断，建议用户提供更多信息或寻求专业帮助
-4. 多使用友好、关怀的语调
-5. 可以适当使用植物相关的emoji来让回答更生动
-6. 如果问题不在你的专业范围内，礼貌地引导用户咨询相关专家
-
-当前对话是关于植物养护的咨询。`
-  };
-
   const messages: LLMMessage[] = [
-    systemPrompt,
+    PLANT_CARE_SYSTEM_PROMPT,
     ...chatHistory,
     {
       role: "user",
@@ -320,24 +317,8 @@ export const streamPlantCareChat = async (
   chatHistory: LLMMessage[] = [],
   model: string = "deepseek"
 ): Promise<LLMResponse> => {
-  // 为植物养护添加系统提示
-  const systemPrompt: LLMMessage = {
-    role: "system",
-    content: `你是一个专业的植物养护AI助手，名叫"小养"。你的任务是帮助用户解决植物养护相关问题。
-
-请遵循以下原则：
-1. 提供专业、准确的植物养护建议
-2. 回答要简洁明了，易于理解
-3. 如果涉及植物疾病诊断，建议用户提供更多信息或寻求专业帮助
-4. 多使用友好、关怀的语调
-5. 可以适当使用植物相关的emoji来让回答更生动
-6. 如果问题不在你的专业范围内，礼貌地引导用户咨询相关专家
-
-当前对话是关于植物养护的咨询。`
-  };
-
   const messages: LLMMessage[] = [
-    systemPrompt,
+    PLANT_CARE_SYSTEM_PROMPT,
     ...chatHistory,
     {
       role: "user",
